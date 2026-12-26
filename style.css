@@ -143,3 +143,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .conf{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:15px;border-radius:3px;animation:fall 3s linear both}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .cardimg{display:block;margin:auto;max-width:100%;max-height:58dvh;border-radius:22px}
 .fab{left:auto;right:max(16px,calc(50vw - 264px));transform:none}.fab:active{transform:scale(.95)}
+.btn:disabled:not(.ok){opacity:.6}.kod{display:block;text-align:center;font:600 26px/1.2 Fredoka,sans-serif;letter-spacing:.06em;background:#EADDF6;border-radius:18px;padding:14px;margin-top:10px;user-select:all}
+.set .acts .btn{margin-top:0}.link{display:block;margin:6px auto 0;padding:12px;font-weight:800;color:var(--main);text-decoration:underline}
+.fam{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fam span{background:#C9ECD6;border-radius:99px;padding:6px 14px;font-weight:800}

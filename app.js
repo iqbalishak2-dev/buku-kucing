@@ -31,16 +31,23 @@ function bday(b){
 }
 
 /* ---------- Simpanan dalam telefon (IndexedDB) ---------- */
-const STORES=['cats','photos','health','weight','events','meta'];
+const STORES=['cats','photos','health','weight','events','meta','out'];
 let db;const S={cats:[],photos:[],health:[],weight:[],events:[],meta:{}};
-const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('buku-kucing',2);
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('buku-kucing',3);
   r.onupgradeneeded=()=>STORES.forEach(n=>r.result.objectStoreNames.contains(n)||r.result.createObjectStore(n,{keyPath:'id'}));
   r.onblocked=()=>toast('Tutup tab Buku Kucing yang lain dahulu.',1,60000);
   r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 // Satu transaksi: semua berjaya atau tiada yang berubah.
-const tx=fn=>new Promise((ok,no)=>{const t=db.transaction(STORES,'readwrite');
+const rawTx=fn=>new Promise((ok,no)=>{const t=db.transaction(STORES,'readwrite');
   t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||new Error('abort'));
   try{fn(n=>t.objectStore(n))}catch(e){t.abort();no(e)}});
+// Setiap perubahan pengguna dicap masa (m) dan, jika segerak hidup, dicatat dalam 'out' pada transaksi yang sama.
+const tx=async fn=>{await rawTx(s=>fn(n=>{
+  if(n==='meta'||n==='out')return s(n);
+  const log=(id,m,del)=>{if(S.meta.house)s('out').put({id,n,m,del})};
+  const del=id=>{const o=S[n].find(x=>x.id===id);s(n).delete(id);log(id,Math.max(Date.now(),(o?.m||0)+1),true)};
+  return{put:o=>{const m=Math.max(Date.now(),(o.m||0)+1);s(n).put({...o,m,...(n==='photos'?{bv:o.bv||uid()}:{})});log(o.id,m,false)},delete:del,clear:()=>{S[n].forEach(o=>del(o.id))}};
+}));Cloud.poke()};
 const all=n=>new Promise((ok,no)=>{const r=db.transaction(n).objectStore(n).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function load(){
   [S.cats,S.photos,S.health,S.weight,S.events]=await Promise.all(STORES.slice(0,5).map(all));
@@ -54,7 +61,7 @@ const dropUrl=id=>['t','b','o'].forEach(k=>{if(urls.has(k+id)){URL.revokeObjectU
 const catOf=id=>S.cats.find(c=>c.id===id), pics=id=>S.photos.filter(p=>p.cat===id);
 const cover=c=>S.photos.find(p=>p.id===c.cover&&p.cat===c.id)||pics(c.id)[0];
 const pal=c=>'p'+(Math.max(0,S.cats.indexOf(c))%6);
-const failMsg=e=>e?.name==='QuotaExceededError'?'Ruang telefon penuh. Data tidak disimpan.':'Tidak dapat simpan. Cuba sekali lagi.';
+const failMsg=e=>e?.msg?e.msg:e?.name==='QuotaExceededError'?'Ruang telefon penuh. Data tidak disimpan.':'Tidak dapat simpan. Cuba sekali lagi.';
 
 /* ---------- Gambar ---------- */
 async function shrink(file){
@@ -97,7 +104,7 @@ async function editPhoto(p){
     $('[data-reset]',l.el).onclick=()=>{Object.assign(st,{x:.5,y:.5,z:1,r:0});mark()};
     $('[data-ok]',l.el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;
       try{clamp();const o={};
-        if(st.r){const[W,H]=dim(),mk=async(max,q)=>{const k=Math.min(1,max/Math.max(W,H)),n=cv(W*k,H*k),x=n.getContext('2d');x.scale(k,k);spin(x,W,H);return jpg(n,q)};Object.assign(o,{w:W,h:H,blob:await mk(1400,.9),thumb:await mk(480,.8)})}
+        if(st.r){const[W,H]=dim(),mk=async(max,q)=>{const k=Math.min(1,max/Math.max(W,H)),n=cv(W*k,H*k),x=n.getContext('2d');x.scale(k,k);spin(x,W,H);return jpg(n,q)};Object.assign(o,{bv:uid(),w:W,h:H,blob:await mk(1400,.9),thumb:await mk(480,.8)})}
         if(st.z===1&&Math.abs(st.x-.5)<.002&&Math.abs(st.y-.5)<.002)Object.assign(o,{edit:null,cut:null,cutT:null});
         else{const B=cv(Math.min(1080,Math.max(480,Math.min(w,h)/st.z)));draw(B);const T=cv(440);draw(T);Object.assign(o,{edit:{x:st.x,y:st.y,z:st.z},cut:await jpg(B,.86),cutT:await jpg(T,.8)})}
         out=o;close(l)}catch(x){console.error(x);b.disabled=false;toast('Gambar tidak dapat diproses. Cuba sekali lagi.',1)}};
@@ -135,7 +142,7 @@ addEventListener('popstate',()=>{
   const d=history.state?.d||0;
   while(stack.length>d){const l=stack.pop();const sh=$('.sheet',l.el);if(sh)sh.style.animation='';l.el.classList.add('out');l.el.inert=true;setTimeout(()=>l.el.remove(),210);l.onclose?.();l.res?.();l.from?.isConnected&&l.from.focus?.({preventScroll:true})}
   stack.at(-1)?.el.removeAttribute('inert');
-  if(!stack.length){document.body.classList.remove('lock');app.inert=false}
+  if(!stack.length){document.body.classList.remove('lock');app.inert=false;if(Cloud.late){Cloud.late=false;render(true);return}}
   if(location.hash!==shown)render();
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length)close(stack.at(-1))});
@@ -154,7 +161,7 @@ function form(title,html,save,extra){
     try{r=await save(Object.fromEntries(new FormData(f)),(n,m)=>{const x=$(`[data-e=${n}]`,f);x.textContent=m;x.scrollIntoView({block:'center'});$(`[name=${n}]`,f)?.focus();return false})}
     catch(err){console.error(err);toast(failMsg(err),1);r=false}
     if(r===false){b.disabled=false;bump(f);return}
-    b.classList.add('ok');b.innerHTML=ic('ok')+'Disimpan';keep();await load();await wait(520);await close(l);r.go?go(r.go):render(true);r.after?.()};
+    b.classList.add('ok');b.innerHTML=ic('ok')+(r.ok||'Disimpan');keep();await load();await wait(520);await close(l);r.go?go(r.go):render(true);r.after?.()};
   return l;
 }
 
@@ -256,7 +263,7 @@ function viewHome(){
   const due=dueList(),n=S.cats.length,list=allDue?due:due.slice(0,3);
   const party=S.cats.filter(c=>bday(c.born)?.today);if(party.length&&!viewHome.done){viewHome.done=true;confetti()}
   const since=S.meta.backup||S.meta.first,old=n&&since&&Date.now()-since>(S.meta.backup?30:3)*864e5;
-  app.innerHTML=`<header class="top"><div><h1>Buku Kucing</h1><p>${n?`${n} ekor kucing dalam buku`:'Semua tentang si bulus'}</p></div><button class="round" data-set aria-label="Tetapan dan sandaran">${ic('gear')}</button></header>
+  app.innerHTML=`<header class="top"><div><h1>Buku Kucing</h1><p>${n?`${n} ekor kucing dalam buku`:'Semua tentang si bulus'}<span data-sync>${Cloud.label()}</span></p></div><button class="round" data-set aria-label="Tetapan dan sandaran">${ic('gear')}</button></header>
   <div class="peek"><button data-meow aria-label="Usap kucing">${catFace('oren')}</button><span class="meow">Meow!</span></div>
   <section class="due"><i class="paw l"></i><i class="paw r"></i><h2>Tarikh akan datang</h2>${due.length?list.map(h=>{const c=catOf(h.cat),w=when(h.next);return `<button class="duerow ${pal(c)}" data-due="${esc(c.id)}" data-k="${h.kind}">${avatar(c)}<span><b>${esc(c.name)}</b><small>${KNAME(h.kind)}${h.title?' · '+esc(h.title):''}</small></span><span class="when ${w[0]}">${w[1]}</span></button>`}).join('')+(due.length>3?`<button class="more" data-more>${allDue?'Tunjuk sedikit':`Lihat semua ${due.length} tarikh`}</button>`:''):`<p class="none">${n?'Tiada tarikh lagi. Tambah rekod vaksin atau klinik di halaman kucing.':'Tarikh vaksin dan klinik akan muncul di sini.'}</p>`}</section>
   ${party.map(c=>`<button class="note party ${pal(c)}" data-cat="${esc(c.id)}">${avatar(c)}<span><b>Selamat hari lahir, ${esc(c.name)}!</b><small>Hari ini genap ${bday(c.born).age} tahun.</small></span></button>`).join('')}
@@ -382,25 +389,31 @@ async function makeBackup(){
   for(const p of S.photos)out.push(new Blob([JSON.stringify({t:'p',r:{...p,blob:await b64(p.blob),thumb:await b64(p.thumb),...(p.cut?{cut:await b64(p.cut),cutT:await b64(p.cutT)}:{})}})+'\n']));
   out.push(JSON.stringify({end:STORES.slice(0,5).reduce((a,n)=>a+S[n].length,0)})+'\n');return new Blob(out,{type:'application/json'});
 }
+// Semua data dari luar (fail atau internet) disemak di sini sebelum masuk app.
+const clean=(()=>{
+  const str=(v,n=1000)=>typeof v==='string'?v.slice(0,n):'',id=v=>{if(typeof v!=='string'||!/^\w{1,40}$/.test(v))throw 0;return v},num=v=>Number.isFinite(v)?v:0;
+  return{
+    cats:r=>{if(!str(r.name))throw 0;return{id:id(r.id),created:num(r.created),name:str(r.name,40),sex:SEX[r.sex]?r.sex:'',born:isDate(r.born)?r.born:'',breed:str(r.breed,40),coat:COATS[r.coat]?r.coat:'oren',neuter:NEU[r.neuter]?r.neuter:'',note:str(r.note),...(r.cover?{cover:id(r.cover)}:{})}},
+    health:r=>{if(!KIND[r.kind]||!isDate(r.date))throw 0;return{id:id(r.id),cat:id(r.cat),created:num(r.created),kind:r.kind,title:str(r.title,80),date:r.date,next:isDate(r.next)?r.next:'',place:str(r.place,80),note:str(r.note),done:!!r.done}},
+    weight:r=>{if(!isDate(r.date)||!(r.kg>0&&r.kg<=30))throw 0;return{id:id(r.id),cat:id(r.cat),created:num(r.created),kg:r.kg,date:r.date}},
+    events:r=>{if(!isDate(r.date)||!str(r.title))throw 0;return{id:id(r.id),cat:id(r.cat),created:num(r.created),title:str(r.title,80),date:r.date,note:str(r.note),photo:r.photo?id(r.photo):''}},
+    photos:r=>({id:id(r.id),cat:id(r.cat),created:num(r.created),w:num(r.w)||1,h:num(r.h)||1,edit:r.edit?{x:num(r.edit.x),y:num(r.edit.y),z:Math.min(5,Math.max(1,num(r.edit.z)))}:null})};
+})();
 async function readBackup(file){
   const L=(await file.text()).split('\n').filter(Boolean),hd=JSON.parse(L[0]),end=JSON.parse(L.at(-1));
   if(hd.app!=='buku-kucing'||![1,2].includes(hd.v)||end.end!==L.length-2)throw 0;
-  const R={c:[],h:[],p:[],w:[],e:[]},str=(v,n=1000)=>typeof v==='string'?v.slice(0,n):'',id=v=>{if(!/^\w{1,40}$/.test(v))throw 0;return v},num=v=>Number.isFinite(v)?v:0;
-  for(const x of L.slice(1,-1)){const{t,r}=JSON.parse(x);
-    if(t==='c'){if(!str(r.name))throw 0;R.c.push({id:id(r.id),created:num(r.created),name:str(r.name,40),sex:SEX[r.sex]?r.sex:'',born:isDate(r.born)?r.born:'',breed:str(r.breed,40),coat:COATS[r.coat]?r.coat:'oren',neuter:NEU[r.neuter]?r.neuter:'',note:str(r.note),...(r.cover?{cover:id(r.cover)}:{})})}
-    else if(t==='h'){if(!KIND[r.kind]||!isDate(r.date))throw 0;R.h.push({id:id(r.id),cat:id(r.cat),created:num(r.created),kind:r.kind,title:str(r.title,80),date:r.date,next:isDate(r.next)?r.next:'',place:str(r.place,80),note:str(r.note),done:!!r.done})}
-    else if(t==='p')R.p.push({id:id(r.id),cat:id(r.cat),created:num(r.created),w:num(r.w)||1,h:num(r.h)||1,blob:unb64(r.blob),thumb:unb64(r.thumb),...(r.cut&&r.edit?{cut:unb64(r.cut),cutT:unb64(r.cutT),edit:{x:num(r.edit.x),y:num(r.edit.y),z:num(r.edit.z)||1}}:{})});
-    else if(t==='w'){if(!isDate(r.date)||!(r.kg>0&&r.kg<=30))throw 0;R.w.push({id:id(r.id),cat:id(r.cat),created:num(r.created),kg:r.kg,date:r.date})}
-    else if(t==='e'){if(!isDate(r.date)||!str(r.title))throw 0;R.e.push({id:id(r.id),cat:id(r.cat),created:num(r.created),title:str(r.title,80),date:r.date,note:str(r.note),photo:r.photo?id(r.photo):''})}
-   else throw 0}
+  const R={c:[],h:[],p:[],w:[],e:[]},N={c:'cats',h:'health',w:'weight',e:'events',p:'photos'};
+  for(const x of L.slice(1,-1)){const{t,r}=JSON.parse(x);if(!N[t])throw 0;const o=clean[N[t]](r);if(t==='p')Object.assign(o,{blob:unb64(r.blob),thumb:unb64(r.thumb),...(r.cut&&o.edit?{cut:unb64(r.cut),cutT:unb64(r.cutT)}:{edit:null})});R[t].push(o)}
   return R;
 }
 function viewSet(){
   app.innerHTML=`<header class="top" style="justify-content:flex-start"><button class="round" data-back aria-label="Kembali">${ic('back')}</button><h1>Tetapan</h1></header>
+  ${Cloud.card()}
   <section class="set"><h2>Buat sandaran</h2><p>Simpan semua data dan foto ke satu fail. Pindahkan fail itu ke Google Drive atau komputer supaya selamat jika telefon rosak.</p><p style="margin-top:8px">${S.meta.backup?`Sandaran terakhir: <b>${fmt(iso(new Date(S.meta.backup)))}</b>`:'Belum pernah buat sandaran.'}</p><button class="btn" data-bk>${ic('save')}Simpan fail sandaran</button></section>
   <section class="set"><h2>Pulihkan data</h2><p>Pilih fail sandaran Buku Kucing. Data dalam app sekarang akan diganti.</p><button class="btn lite" data-rs>Pilih fail sandaran</button></section>
-  <section class="set"><h2>Isi buku</h2><p>${S.cats.length} kucing, ${S.photos.length} foto, ${S.health.length} rekod kesihatan, ${S.weight.length} timbangan dan ${S.events.length} kenangan. Semuanya disimpan dalam telefon ini sahaja.</p></section>`;
+  <section class="set"><h2>Isi buku</h2><p>${S.cats.length} kucing, ${S.photos.length} foto, ${S.health.length} rekod kesihatan, ${S.weight.length} timbangan dan ${S.events.length} kenangan. ${S.meta.house?'Salinannya ada dalam telefon ini dan dalam rumah keluarga anda.':'Semuanya disimpan dalam telefon ini sahaja.'}</p></section>`;
   $('[data-back]').onclick=()=>go('#/');
+  Cloud.bind();
   $('[data-bk]').onclick=async e=>{const b=e.currentTarget;if(!S.cats.length)return toast('Belum ada kucing untuk disandarkan.');b.disabled=true;b.textContent='Menyediakan fail…';
     try{const f=await makeBackup(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=`buku-kucing-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
       await tx(s=>s('meta').put({id:'backup',v:Date.now()}));await load();b.classList.add('ok');b.innerHTML=ic('ok')+'Fail dimuat turun';setTimeout(()=>shown==='#/tetapan'&&!stack.length&&render(true),1500)}
@@ -414,7 +427,7 @@ function viewSet(){
 
 /* ---------- Mula ---------- */
 (async()=>{
-  try{db=await openDB();await load();render()}
+  try{db=await openDB();await load();Cloud.start();render()}
   catch(e){console.error(e);app.innerHTML='<div class="empty"><h2>Data tidak dapat dibuka</h2><p>Pelayar ini menyekat simpanan. Buka app dalam Chrome biasa, bukan mod inkognito.</p></div>'}
   let d=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d!==today()&&!stack.length){d=today();render(true)}});
   if('serviceWorker'in navigator&&/^https?:/.test(location.protocol)){
