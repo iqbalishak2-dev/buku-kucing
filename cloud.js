@@ -6,16 +6,16 @@ const Cloud=(()=>{
   const DATA=['cats','photos','health','weight','events'];
   let state='',jwt=null,exp=0,busy=null,again=false,timer;
   const E=(code,msg)=>Object.assign(new Error(code),{code,msg});
-  const NET='Tiada sambungan internet. Cuba sekali lagi.';
+  const NET=tr('Tiada sambungan internet. Cuba sekali lagi.');
   const setMeta=(id,v)=>rawTx(s=>v==null?s('meta').delete(id):s('meta').put({id,v})).then(()=>{if(v==null)delete S.meta[id];else S.meta[id]=v});
 
   /* ---- Akaun ---- */
-  const MSG={INVALID_EMAIL_OR_PASSWORD:'Emel atau kata laluan salah.',INVALID_EMAIL:'Emel itu tidak sah.',PASSWORD_TOO_SHORT:'Kata laluan mesti sekurang-kurangnya 8 aksara.',PASSWORD_TOO_LONG:'Kata laluan terlalu panjang.',USER_ALREADY_EXISTS:'Emel ini sudah berdaftar. Tekan Log masuk.',USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:'Emel ini sudah berdaftar. Tekan Log masuk.',EMAIL_PASSWORD_SIGN_UP_DISABLED:'Pendaftaran baru sudah ditutup.',INVALID_TOKEN:'Pautan ini sudah tamat. Minta pautan baru.',KOD_SALAH:'Kod itu tidak betul atau sudah digunakan.',PENUH:'Rumah ini sudah penuh.',SUDAH_ADA_RUMAH:'Anda sudah ada rumah. Tinggalkan rumah itu dahulu.'};
+  const MSG={INVALID_EMAIL_OR_PASSWORD:tr('Emel atau kata laluan salah.'),INVALID_EMAIL:tr('Emel itu tidak sah.'),PASSWORD_TOO_SHORT:tr('Kata laluan mesti sekurang-kurangnya 8 aksara.'),PASSWORD_TOO_LONG:tr('Kata laluan terlalu panjang.'),USER_ALREADY_EXISTS:tr('Emel ini sudah berdaftar. Tekan Log masuk.'),USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:tr('Emel ini sudah berdaftar. Tekan Log masuk.'),EMAIL_PASSWORD_SIGN_UP_DISABLED:tr('Pendaftaran baru sudah ditutup.'),INVALID_TOKEN:tr('Pautan ini sudah tamat. Minta pautan baru.'),KOD_SALAH:tr('Kod itu tidak betul atau sudah digunakan.'),PENUH:tr('Rumah ini sudah penuh.'),SUDAH_ADA_RUMAH:tr('Anda sudah ada rumah. Tinggalkan rumah itu dahulu.')};
   async function auth(path,body){
     let r;const h={};if(body)h['content-type']='application/json';if(S.meta.bear)h.authorization='Bearer '+S.meta.bear;
     try{r=await fetch(C.auth+path,{method:body?'POST':'GET',credentials:'include',headers:h,body:body&&JSON.stringify(body)})}catch{throw E('NET',NET)}
     const j=await r.json().catch(()=>null);
-    if(!r.ok)throw E(r.status===401&&!j?.code?'AUTH':j?.code||'HTTP'+r.status,MSG[j?.code]||(r.status===429?'Terlalu banyak cubaan. Tunggu seminit.':'Pelayan tidak dapat memproses permintaan ini. Cuba sebentar lagi.'));
+    if(!r.ok)throw E(r.status===401&&!j?.code?'AUTH':j?.code||'HTTP'+r.status,MSG[j?.code]||(r.status===429?tr('Terlalu banyak cubaan. Tunggu seminit.'):tr('Pelayan tidak dapat memproses permintaan ini. Cuba sebentar lagi.')));
     return{j,r};
   }
   async function token(fresh){
@@ -23,7 +23,7 @@ const Cloud=(()=>{
     let t;
     try{t=(await auth('/token')).j?.token}catch(e){if(e.code==='NET')throw e;if(e.code!=='AUTH'&&!/^HTTP40[14]$/.test(e.code))throw e}
     if(!t){const{j,r}=await auth('/get-session');t=j&&r.headers.get('set-auth-jwt')}
-    if(!t)throw E('AUTH','Log masuk sudah tamat. Log masuk semula di Tetapan.');
+    if(!t)throw E('AUTH',tr('Log masuk sudah tamat. Log masuk semula di Tetapan.'));
     jwt=t;exp=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000;return t;
   }
   async function api(path,o={},retry){
@@ -31,7 +31,7 @@ const Cloud=(()=>{
     try{r=await fetch(C.api+'/'+path,{...o,headers:{authorization:'Bearer '+t,'content-type':'application/json',...o.headers}})}catch{throw E('NET',NET)}
     if(r.status===401&&!retry)return api(path,o,true);
     const x=await r.text();let j=null;try{j=x&&JSON.parse(x)}catch{}
-    if(!r.ok){console.error('api',path.split('?')[0],r.status,j?.code,j?.message);throw E(MSG[j?.message]?j.message:'API',MSG[j?.message]||'Pelayan tidak dapat memproses permintaan ini. Cuba sebentar lagi.')}
+    if(!r.ok){console.error('api',path.split('?')[0],r.status,j?.code,j?.message);throw E(MSG[j?.message]?j.message:'API',MSG[j?.message]||tr('Pelayan tidak dapat memproses permintaan ini. Cuba sebentar lagi.'))}
     return j;
   }
   const rpc=(f,b={})=>api('rpc/'+f,{method:'POST',body:JSON.stringify(b)});
@@ -40,46 +40,46 @@ const Cloud=(()=>{
     await setMeta('me',{nama:j?.user?.name||email.split('@')[0],email});jwt=null;
     try{await token(true)}catch(e){
       // Pelayar yang menyekat kuki pihak ketiga (contoh Safari): guna token sesi jika pelayan memberinya.
-      const b=r.headers.get('set-auth-token');if(e.code!=='AUTH'||!b)throw e.code==='AUTH'?E('AUTH','Pelayar ini menyekat log masuk. Buka app dalam Chrome di Android atau komputer.'):e;
+      const b=r.headers.get('set-auth-token');if(e.code!=='AUTH'||!b)throw e.code==='AUTH'?E('AUTH',tr('Pelayar ini menyekat log masuk. Buka app dalam Chrome di Android atau komputer.')):e;
       await setMeta('bear',b);await token(true);
     }
   }
   const pw=(n,label,ac)=>`<label class="f"><span>${label}</span><input type="password" name="${n}" maxlength="128" autocomplete="${ac}"><div class="err" data-e="${n}" role="alert"></div></label>`;
-  const mail=v=>`<label class="f"><span>Emel</span><input type="email" name="email" maxlength="120" autocomplete="username" autocapitalize="none" value="${esc(v)}"><div class="err" data-e="email" role="alert"></div></label>`;
+  const mail=v=>`<label class="f"><span>${tr('Emel')}</span><input type="email" name="email" maxlength="120" autocomplete="username" autocapitalize="none" value="${esc(v)}"><div class="err" data-e="email" role="alert"></div></label>`;
   const isMail=v=>/^\S+@\S+\.\S+$/.test(v);
   const btn=(f,t)=>$('[data-s]',f).textContent=t;
   const guard=async(fn,bad,field)=>{try{return await fn()}catch(e){if(!e.msg)throw e;return bad(field,e.msg)}};
-  const login=()=>form('Log masuk',mail(S.meta.me?.email||'')+pw('password','Kata laluan','current-password')+'<button type="button" class="link" data-forgot>Lupa kata laluan</button>',
-    async(d,bad)=>{const email=d.email.trim().toLowerCase();if(!isMail(email))return bad('email','Isi emel yang betul.');if(!d.password)return bad('password','Isi kata laluan.');
-      return guard(async()=>{const{j,r}=await auth('/sign-in/email',{email,password:d.password});await opened(j,r,email);return{ok:'Berjaya',after:join}},bad,'password')},
-    (f,l)=>{btn(f,'Log masuk');$('[data-forgot]',f).onclick=async()=>{const e=f.email.value;await close(l);forgot(e)}});
-  const signup=()=>form('Daftar akaun',`<label class="f"><span>Nama</span><input name="nama" maxlength="40" autocomplete="given-name"><div class="err" data-e="nama" role="alert"></div></label>`+mail('')+pw('password','Kata laluan (sekurang-kurangnya 8 aksara)','new-password')+pw('again','Taip semula kata laluan','new-password'),
-    async(d,bad)=>{const email=d.email.trim().toLowerCase(),name=d.nama.trim();if(!name)return bad('nama','Isi nama anda.');if(!isMail(email))return bad('email','Isi emel yang betul.');if(d.password.length<8)return bad('password',MSG.PASSWORD_TOO_SHORT);if(d.password!==d.again)return bad('again','Kata laluan tidak sama.');
-      return guard(async()=>{const{j,r}=await auth('/sign-up/email',{email,password:d.password,name});await opened(j,r,email);return{ok:'Berjaya',after:join}},bad,'password')},f=>btn(f,'Daftar'));
-  const forgot=v=>form('Lupa kata laluan','<p>Kami hantar pautan untuk tetapkan kata laluan baru. Semak juga folder spam.</p>'+mail(v),
-    async(d,bad)=>{const email=d.email.trim().toLowerCase();if(!isMail(email))return bad('email','Isi emel yang betul.');
-      return guard(async()=>{await auth('/request-password-reset',{email,redirectTo:location.origin+location.pathname});return{ok:'Dihantar',after:()=>toast('Jika emel itu berdaftar, pautan sudah dihantar.',0,5000)}},bad,'email')},f=>btn(f,'Hantar pautan'));
-  const reset=t=>form('Kata laluan baru',pw('password','Kata laluan baru (sekurang-kurangnya 8 aksara)','new-password'),
+  const login=()=>form(tr('Log masuk'),mail(S.meta.me?.email||'')+pw('password',tr('Kata laluan'),'current-password')+`<button type="button" class="link" data-forgot>${tr('Lupa kata laluan')}</button>`,
+    async(d,bad)=>{const email=d.email.trim().toLowerCase();if(!isMail(email))return bad('email',tr('Isi emel yang betul.'));if(!d.password)return bad('password',tr('Isi kata laluan.'));
+      return guard(async()=>{const{j,r}=await auth('/sign-in/email',{email,password:d.password});await opened(j,r,email);return{ok:tr('Berjaya'),after:join}},bad,'password')},
+    (f,l)=>{btn(f,tr('Log masuk'));$('[data-forgot]',f).onclick=async()=>{const e=f.email.value;await close(l);forgot(e)}});
+  const signup=()=>form(tr('Daftar akaun'),`<label class="f"><span>${tr('Nama')}</span><input name="nama" maxlength="40" autocomplete="given-name"><div class="err" data-e="nama" role="alert"></div></label>`+mail('')+pw('password',tr('Kata laluan (sekurang-kurangnya 8 aksara)'),'new-password')+pw('again',tr('Taip semula kata laluan'),'new-password'),
+    async(d,bad)=>{const email=d.email.trim().toLowerCase(),name=d.nama.trim();if(!name)return bad('nama',tr('Isi nama anda.'));if(!isMail(email))return bad('email',tr('Isi emel yang betul.'));if(d.password.length<8)return bad('password',MSG.PASSWORD_TOO_SHORT);if(d.password!==d.again)return bad('again',tr('Kata laluan tidak sama.'));
+      return guard(async()=>{const{j,r}=await auth('/sign-up/email',{email,password:d.password,name});await opened(j,r,email);return{ok:tr('Berjaya'),after:join}},bad,'password')},f=>btn(f,tr('Daftar')));
+  const forgot=v=>form(tr('Lupa kata laluan'),`<p>${tr('Kami hantar pautan untuk tetapkan kata laluan baru. Semak juga folder spam.')}</p>`+mail(v),
+    async(d,bad)=>{const email=d.email.trim().toLowerCase();if(!isMail(email))return bad('email',tr('Isi emel yang betul.'));
+      return guard(async()=>{await auth('/request-password-reset',{email,redirectTo:location.origin+location.pathname});return{ok:tr('Dihantar'),after:()=>toast(tr('Jika emel itu berdaftar, pautan sudah dihantar.'),0,5000)}},bad,'email')},f=>btn(f,tr('Hantar pautan')));
+  const reset=t=>form(tr('Kata laluan baru'),pw('password',tr('Kata laluan baru (sekurang-kurangnya 8 aksara)'),'new-password'),
     async(d,bad)=>{if(d.password.length<8)return bad('password',MSG.PASSWORD_TOO_SHORT);return guard(async()=>{await auth('/reset-password',{newPassword:d.password,token:t});return{after:login}},bad,'password')});
 
   /* ---- Rumah ---- */
   async function join(){
     try{const h=await rpc('keadaan');if(h)return enter(h)}catch(e){render(true);return toast(e.msg||NET,1)}
     render(true);
-    const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="Rumah keluarga"><h2>Rumah keluarga</h2><div class="sc"><p>Seorang buat rumah dahulu, kemudian beri kod jemputan kepada pasangan.</p><div class="acts" style="flex-direction:column"><button class="btn" data-new>Buat rumah baru</button><button class="btn lite" data-code>Saya ada kod jemputan</button></div></div><div class="foot"><button class="btn lite" data-x>Nanti</button></div></div>`);
+    const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${tr('Rumah keluarga')}"><h2>${tr('Rumah keluarga')}</h2><div class="sc"><p>${tr('Seorang buat rumah dahulu, kemudian beri kod jemputan kepada pasangan.')}</p><div class="acts" style="flex-direction:column"><button class="btn" data-new>${tr('Buat rumah baru')}</button><button class="btn lite" data-code>${tr('Saya ada kod jemputan')}</button></div></div><div class="foot"><button class="btn lite" data-x>${tr('Nanti')}</button></div></div>`);
     const nama=S.meta.me.nama;
     $('[data-new]',l.el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const h=await rpc('buat_rumah',{nama});await close(l);enter(h)}catch(x){b.disabled=false;toast(x.msg||NET,1)}};
-    $('[data-code]',l.el).onclick=async()=>{await close(l);form('Kod jemputan','<label class="f"><span>Kod daripada pasangan</span><input name="kod" maxlength="14" autocomplete="off" autocapitalize="characters"><div class="err" data-e="kod" role="alert"></div></label>',
-      async(d,bad)=>d.kod.replace(/\W/g,'').length!==10?bad('kod','Kod ada 10 huruf dan nombor.'):guard(async()=>{const h=await rpc('masuk_rumah',{kod:d.kod,nama});return{ok:'Berjaya',after:()=>enter(h)}},bad,'kod'),f=>btn(f,'Masuk'))};
+    $('[data-code]',l.el).onclick=async()=>{await close(l);form(tr('Kod jemputan'),`<label class="f"><span>${tr('Kod daripada pasangan')}</span><input name="kod" maxlength="14" autocomplete="off" autocapitalize="characters"><div class="err" data-e="kod" role="alert"></div></label>`,
+      async(d,bad)=>d.kod.replace(/\W/g,'').length!==10?bad('kod',tr('Kod ada 10 huruf dan nombor.')):guard(async()=>{const h=await rpc('masuk_rumah',{kod:d.kod,nama});return{ok:tr('Berjaya'),after:()=>enter(h)}},bad,'kod'),f=>btn(f,tr('Masuk')))};
   }
   async function enter(h){
     const n=S.cats.length;
     if(S.meta.house?.id!==h.rumah){
-      if(n&&S.meta.lastHouse&&S.meta.lastHouse!==h.rumah&&!await ask('Gabungkan data?',`Telefon ini ada ${n} kucing dari rumah lain. Semuanya akan dimuat naik ke rumah ini.`,'Gabungkan')){await out();return}
+      if(n&&S.meta.lastHouse&&S.meta.lastHouse!==h.rumah&&!await ask(tr('Gabungkan data?'),tr('Telefon ini ada {0} kucing dari rumah lain. Semuanya akan dimuat naik ke rumah ini.',n),tr('Gabungkan'))){await out();return}
       await rawTx(s=>{
         s('out').clear();s('meta').put({id:'house',v:{id:h.rumah,kod:h.kod,ahli:h.ahli}});s('meta').put({id:'lastHouse',v:h.rumah});s('meta').put({id:'seq',v:0});
         for(const k of DATA)for(const r of S[k]){const m=r.m||r.created||1;if(!r.m||(k==='photos'&&!r.bv))s(k).put({...r,m,...(k==='photos'?{bv:r.bv||uid()}:{})});s('out').put({id:r.id,n:k,m,del:false})}
-      });await load();toast('Rumah keluarga sudah bersambung');
+      });await load();toast(tr('Rumah keluarga sudah bersambung'));
     }else await setMeta('house',{id:h.rumah,kod:h.kod,ahli:h.ahli});
     render(true);sync();
   }
@@ -90,7 +90,7 @@ const Cloud=(()=>{
   }
   async function leave(){
     const solo=S.meta.house.ahli.length<2;
-    if(!await ask('Tinggalkan rumah ini?',solo?'Anda ahli terakhir, jadi salinan di internet akan dipadam. Data dalam telefon ini kekal.':'Anda tidak akan menerima perubahan baru daripada rumah ini. Data dalam telefon ini kekal.','Tinggalkan'))return;
+    if(!await ask(tr('Tinggalkan rumah ini?'),solo?tr('Anda ahli terakhir, jadi salinan di internet akan dipadam. Data dalam telefon ini kekal.'):tr('Anda tidak akan menerima perubahan baru daripada rumah ini. Data dalam telefon ini kekal.'),tr('Tinggalkan')))return;
     try{await sync();if(state!=='ok')throw E('NET',NET);await rpc('keluar_rumah')}catch(e){return toast(e.msg||NET,1)}
     await rawTx(s=>{['house','seq','lastHouse'].forEach(k=>s('meta').delete(k));s('out').clear()});set('');await load();render(true);join();
   }
@@ -151,22 +151,23 @@ const Cloud=(()=>{
     return busy=(async()=>{try{do{again=false;await push();await pull()}while(again);await setMeta('synced',Date.now());set('ok')}
       catch(e){if(!e.code)console.error(e);set(e.code==='AUTH'?'auth':e.code==='NET'?'wait':'err')}finally{busy=null}})();
   }
-  const TXT={'':'',ok:'Disegerak',busy:'Menyegerak…',wait:'Menunggu internet',auth:'Perlu log masuk semula',err:'Segerak gagal, akan dicuba lagi'};
+  const TXT={'':'',ok:tr('Disegerak'),busy:tr('Menyegerak…'),wait:tr('Menunggu internet'),auth:tr('Perlu log masuk semula'),err:tr('Segerak gagal, akan dicuba lagi')};
   function set(s){state=s;$$('[data-sync]').forEach(x=>x.textContent=label());$$('[data-sync2]').forEach(x=>x.textContent=TXT[s])}
   const label=()=>S.meta.house&&TXT[state]?' · '+TXT[state]:'';
   const poke=()=>{if(!S.meta.house)return;clearTimeout(timer);timer=setTimeout(sync,1200)};
   function card(){
     const h=S.meta.house,me=S.meta.me,k=h&&h.kod.replace(/(.{5})/,'$1-');
-    if(!h)return `<section class="set"><h2>Kongsi dengan pasangan</h2><p>Log masuk supaya anda berdua nampak kucing, foto dan tarikh yang sama. Tanpa log masuk, app berfungsi seperti biasa dalam telefon ini.</p><div class="acts" style="margin-top:14px"><button class="btn" data-signup>Daftar</button><button class="btn lite" data-login>Log masuk</button></div></section>`;
-    return `<section class="set"><h2>Rumah keluarga</h2><p>${esc(me?.email)} · <span data-sync2>${TXT[state]}</span></p><div class="fam">${h.ahli.map(a=>`<span>${esc(a.nama)}${a.saya?' (anda)':''}</span>`).join('')}</div>
-    ${h.ahli.length<2?`<p style="margin-top:14px">Beri kod ini kepada pasangan. Kod bertukar selepas digunakan.</p><b class="kod">${esc(k)}</b><button class="btn" data-share>${ic('share')}Hantar kod</button>`:''}
-    <div class="acts" style="margin-top:14px">${state==='auth'?'<button class="btn" data-login>Log masuk semula</button>':'<button class="btn lite" data-now>Segerak sekarang</button>'}<button class="btn lite" data-out>Log keluar</button></div><button class="link" data-leave>Tinggalkan rumah ini</button></section>`;
+    if(!h)return `<section class="set"><h2>${tr('Kongsi dengan pasangan')}</h2><p>${tr('Log masuk supaya anda berdua nampak kucing, foto dan tarikh yang sama. Tanpa log masuk, app berfungsi seperti biasa dalam telefon ini.')}</p><div class="acts" style="margin-top:14px"><button class="btn" data-signup>${tr('Daftar')}</button><button class="btn lite" data-login>${tr('Log masuk')}</button></div></section>`;
+    return `<section class="set"><h2>${tr('Rumah keluarga')}</h2><p>${esc(me?.email)} · <span data-sync2>${TXT[state]}</span></p><div class="fam">${h.ahli.map(a=>`<span>${esc(a.nama)}${a.saya?` ${tr('(anda)')}`:''}</span>`).join('')}</div>
+    ${h.ahli.length<2?`<p style="margin-top:14px">${tr('Beri kod ini kepada pasangan. Kod bertukar selepas digunakan.')}</p><b class="kod">${esc(k)}</b><button class="btn" data-share>${ic('share')}${tr('Hantar kod')}</button>`:''}
+    <div class="acts" style="margin-top:14px">${state==='auth'?`<button class="btn" data-login>${tr('Log masuk semula')}</button>`:`<button class="btn lite" data-now>${tr('Segerak sekarang')}</button>`}<button class="btn lite" data-out>${tr('Log keluar')}</button></div><button class="link" data-leave>${tr('Tinggalkan rumah ini')}</button></section>`;
   }
   function bind(){
     const on=(k,f)=>{const b=$(`[data-${k}]`,app);if(b)b.onclick=f};
-    on('signup',signup);on('login',login);on('leave',leave);on('now',async()=>{await sync();render(true);toast(TXT[state]||'Selesai',state!=='ok')});
-    on('out',async()=>{const p=(await all('out')).length;if(await ask('Log keluar?',(p?'Ada perubahan yang belum disegerak. ':'')+'Data kekal dalam telefon ini, tetapi perubahan baru tidak dikongsi.','Log keluar'))out()});
-    on('share',async()=>{const t=`Kod jemputan Buku Kucing: ${S.meta.house.kod.replace(/(.{5})/,'$1-')}\n${location.origin+location.pathname}`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Kod disalin')}}catch(e){if(e.name!=='AbortError')toast('Tidak dapat hantar. Salin kod itu sendiri.',1)}});
+    on('signup',signup);on('login',login);on('leave',leave);on('now',async()=>{await sync();render(true);toast(TXT[state]||tr('Selesai'),state!=='ok')});
+    on('out',async()=>{const p=(await all('out')).length;if(await ask(tr('Log keluar?'),(p?`${tr('Ada perubahan yang belum disegerak.')} `:'')+tr('Data kekal dalam telefon ini, tetapi perubahan baru tidak dikongsi.'),tr('Log keluar')))out()});
+    on('share',async()=>{const t=`${tr('Kod jemputan Buku Kucing:')} ${S.meta.house.kod.replace(/(.{5})/,'$1-')}
+${location.origin+location.pathname}`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast(tr('Kod disalin'))}}catch(e){if(e.name!=='AbortError')toast(tr('Tidak dapat hantar. Salin kod itu sendiri.'),1)}});
     if(S.meta.house&&state!=='auth')rpc('keadaan').then(async h=>{if(!h||!S.meta.house||h.rumah!==S.meta.house.id)return;const v={id:h.rumah,kod:h.kod,ahli:h.ahli};if(JSON.stringify(v)!==JSON.stringify(S.meta.house)){await setMeta('house',v);if(location.hash==='#/tetapan'&&!stack.length)render(true)}}).catch(()=>{});
   }
   function start(){

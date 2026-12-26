@@ -4,6 +4,7 @@ App web peribadi untuk profil, foto dan rekod kesihatan kucing. Data disimpan da
 
 - `index.html`, `style.css`, `app.js`: app
 - `cat.js`: lukisan kucing ikut warna bulu
+- `i18n.js`: terjemahan English. Teks baru dalam kod ditulis `tr('teks BM')` dan ditambah di sini
 - `cloud.js`: log masuk, rumah keluarga dan segerak
 - `db/schema.sql`: jadual dan peraturan akses di Neon
 - `sw.js`: guna tanpa internet. Tukar nombor `V` setiap kali fail lain diubah.

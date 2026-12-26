@@ -1,13 +1,13 @@
 // Lukisan kucing asli; corak ikut warna bulu yang dipilih.
 const COATS={
-  oren:{n:'Oren',b:'#F7A654',d:'#DB7D2B',p:'stripe'},
-  belang:{n:'Belang',b:'#C9A27E',d:'#7E5A3E',p:'stripe'},
-  kelabu:{n:'Kelabu',b:'#A9B0C0',d:'#7C8499',p:'stripe'},
-  hitam:{n:'Hitam',b:'#51495E',d:'#3A3346',p:''},
-  putih:{n:'Putih',b:'#FFFDF9',d:'#E3D9CF',p:''},
-  krim:{n:'Krim',b:'#F6DDB8',d:'#DDB988',p:''},
-  calico:{n:'Tiga warna',b:'#FFFDF9',d:'#51495E',p:'calico'},
-  tuxedo:{n:'Hitam putih',b:'#51495E',d:'#3A3346',p:'tux'}
+  oren:{n:tr('Oren'),b:'#F7A654',d:'#DB7D2B',p:'stripe'},
+  belang:{n:tr('Belang'),b:'#C9A27E',d:'#7E5A3E',p:'stripe'},
+  kelabu:{n:tr('Kelabu'),b:'#A9B0C0',d:'#7C8499',p:'stripe'},
+  hitam:{n:tr('Hitam'),b:'#51495E',d:'#3A3346',p:''},
+  putih:{n:tr('Putih'),b:'#FFFDF9',d:'#E3D9CF',p:''},
+  krim:{n:tr('Krim'),b:'#F6DDB8',d:'#DDB988',p:''},
+  calico:{n:tr('Tiga warna'),b:'#FFFDF9',d:'#51495E',p:'calico'},
+  tuxedo:{n:tr('Hitam putih'),b:'#51495E',d:'#3A3346',p:'tux'}
 };
 function catFace(coat,cls=''){
   const c=COATS[coat]||COATS.oren, dark=coat==='hitam'||coat==='tuxedo', id='h'+Math.random().toString(36).slice(2,8);

@@ -4,11 +4,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const P={plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',edit:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',pic:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.2"/>',heart:'<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',ok:'<path d="M5 13l4.5 4.5L19 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',vaksin:'<path d="M18 3l3 3M19.500 4.500l-4 4M12 5l7 7-8 8H6l-2 1 1-3v-5zM9 11l3 3"/>',cacing:'<rect x="2.500" y="8" width="19" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M9.500 9l5 6"/>',klinik:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',star:'<path d="M12 3l2.800 5.800 6.200.8-4.500 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.8z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',scale:'<path d="M5 20h14l-2-11H7z"/><path d="M9 9a3 3 0 1 1 6 0"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cake:'<path d="M4 20h16v-8H4zM4 16h16M12 12V8M12 5v-1"/>',crop:'<path d="M7 2v15h15M2 7h15v15"/>',turn:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>',save:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
-const KNAME=k=>k==='lahir'?'Hari lahir':KIND[k];
-const KIND={vaksin:'Vaksin',cacing:'Ubat cacing',klinik:'Klinik'}, KPAL={vaksin:'p2',cacing:'p1',klinik:'p5'};
+const KNAME=k=>k==='lahir'?tr('Hari lahir'):KIND[k];
+const KIND={vaksin:tr('Vaksin'),cacing:tr('Ubat cacing'),klinik:tr('Klinik')}, KPAL={vaksin:'p2',cacing:'p1',klinik:'p5'};
 
 /* ---------- Tarikh (sentiasa waktu tempatan) ---------- */
-const MON=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+const MON=['Jan','Feb',tr('Mac'),'Apr',tr('Mei'),'Jun','Jul',tr('Ogos'),'Sep',tr('Okt'),'Nov',tr('Dis')];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today=()=>iso(new Date());
 const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(new Date(s+'T00:00'));
@@ -19,10 +19,10 @@ function age(b){
   if(!isDate(b))return'';const[y,m,d]=b.split('-').map(Number),n=new Date();
   const dd=-days(b);if(dd<0)return'';
   let mo=(n.getFullYear()-y)*12+n.getMonth()+1-m;if(n.getDate()<d)mo--;
-  if(mo<1)return dd<7?`${dd} hari`:`${Math.floor(dd/7)} minggu`;
-  const a=Math.floor(mo/12),r=mo%12;return[a&&`${a} tahun`,r&&`${r} bulan`].filter(Boolean).join(' ');
+  if(mo<1)return dd<7?tr('{0} hari',dd):tr('{0} minggu',Math.floor(dd/7));
+  const a=Math.floor(mo/12),r=mo%12;return[a&&tr('{0} tahun',a),r&&tr('{0} bulan',r)].filter(Boolean).join(' ');
 }
-function when(s){const n=days(s);return n<0?['late',`Lewat ${-n} hari`]:n===0?['soon','Hari ini']:n===1?['soon','Esok']:n<=14?['soon',`${n} hari lagi`]:n<60?['',`${n} hari lagi`]:['',fmt(s)]}
+function when(s){const n=days(s);return n<0?['late',tr('Lewat {0} hari',-n)]:n===0?['soon',tr('Hari ini')]:n===1?['soon',tr('Esok')]:n<=14?['soon',tr('{0} hari lagi',n)]:n<60?['',tr('{0} hari lagi',n)]:['',fmt(s)]}
 
 // Hari lahir seterusnya (atau hari ini). 29 Feb disambut 28 Feb pada tahun biasa.
 function bday(b){
@@ -35,7 +35,7 @@ const STORES=['cats','photos','health','weight','events','meta','out'];
 let db;const S={cats:[],photos:[],health:[],weight:[],events:[],meta:{}};
 const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('buku-kucing',3);
   r.onupgradeneeded=()=>STORES.forEach(n=>r.result.objectStoreNames.contains(n)||r.result.createObjectStore(n,{keyPath:'id'}));
-  r.onblocked=()=>toast('Tutup tab Buku Kucing yang lain dahulu.',1,60000);
+  r.onblocked=()=>toast(tr('Tutup tab Buku Kucing yang lain dahulu.'),1,60000);
   r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 // Satu transaksi: semua berjaya atau tiada yang berubah.
 const rawTx=fn=>new Promise((ok,no)=>{const t=db.transaction(STORES,'readwrite');
@@ -61,7 +61,7 @@ const dropUrl=id=>['t','b','o'].forEach(k=>{if(urls.has(k+id)){URL.revokeObjectU
 const catOf=id=>S.cats.find(c=>c.id===id), pics=id=>S.photos.filter(p=>p.cat===id);
 const cover=c=>S.photos.find(p=>p.id===c.cover&&p.cat===c.id)||pics(c.id)[0];
 const pal=c=>'p'+(Math.max(0,S.cats.indexOf(c))%6);
-const failMsg=e=>e?.msg?e.msg:e?.name==='QuotaExceededError'?'Ruang telefon penuh. Data tidak disimpan.':'Tidak dapat simpan. Cuba sekali lagi.';
+const failMsg=e=>e?.msg?e.msg:e?.name==='QuotaExceededError'?tr('Ruang telefon penuh. Data tidak disimpan.'):tr('Tidak dapat simpan. Cuba sekali lagi.');
 
 /* ---------- Gambar ---------- */
 async function shrink(file){
@@ -75,7 +75,7 @@ async function shrink(file){
 }
 /* Atur posisi: pulangkan perubahan untuk disimpan, atau null jika batal. Gambar penuh tidak dipotong. */
 async function editPhoto(p){
-  let src;try{src=await createImageBitmap(p.blob)}catch{toast('Gambar ini tidak dapat dibuka.',1);return null}
+  let src;try{src=await createImageBitmap(p.blob)}catch{toast(tr('Gambar ini tidak dapat dibuka.'),1);return null}
   const w=src.width,h=src.height,st={x:p.edit?.x??.5,y:p.edit?.y??.5,z:p.edit?.z??1,r:0};
   const dim=()=>st.r%2?[h,w]:[w,h], sc=S=>S/Math.min(...dim())*st.z;
   const clamp=()=>{st.z=Math.min(5,Math.max(1,st.z));const[W,H]=dim(),m=Math.min(W,H)/st.z/2;st.x=Math.min(1-m/W,Math.max(m/W,st.x));st.y=Math.min(1-m/H,Math.max(m/H,st.y))};
@@ -85,9 +85,9 @@ async function editPhoto(p){
   const cv=(W,H=W)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.round(W)),height:Math.max(1,Math.round(H))});
   return new Promise(done=>{
     let out=null,dirty=false;
-    const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="Atur posisi gambar"><h2>Atur posisi</h2><div class="sc"><p class="memo" style="margin:0 0 12px">Geser gambar dengan jari. Cubit dua jari untuk besarkan.</p><div class="frame" tabindex="0" role="application" aria-label="Gambar. Guna kekunci anak panah untuk geser."><canvas></canvas></div>
-    <label class="zoom"><span>Saiz</span><input type="range" min="1" max="5" step="0.01" aria-label="Saiz gambar"></label><div class="acts"><button class="btn lite" data-turn>${ic('turn')}Pusing</button><button class="btn lite" data-reset>Asal</button></div></div>
-    <div class="foot"><button class="btn lite" data-x>Batal</button><button class="btn" data-ok>Simpan</button></div></div>`,{dirty:()=>dirty,onclose:()=>{src.close();done(out)}});
+    const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${tr('Atur posisi gambar')}"><h2>${tr('Atur posisi')}</h2><div class="sc"><p class="memo" style="margin:0 0 12px">${tr('Geser gambar dengan jari. Cubit dua jari untuk besarkan.')}</p><div class="frame" tabindex="0" role="application" aria-label="${tr('Gambar. Guna kekunci anak panah untuk geser.')}"><canvas></canvas></div>
+    <label class="zoom"><span>${tr('Saiz')}</span><input type="range" min="1" max="5" step="0.01" aria-label="${tr('Saiz gambar')}"></label><div class="acts"><button class="btn lite" data-turn>${ic('turn')}${tr('Pusing')}</button><button class="btn lite" data-reset>${tr('Asal')}</button></div></div>
+    <div class="foot"><button class="btn lite" data-x>${tr('Batal')}</button><button class="btn" data-ok>${tr('Simpan')}</button></div></div>`,{dirty:()=>dirty,onclose:()=>{src.close();done(out)}});
     const fr=$('.frame',l.el),c=$('canvas',fr),zr=$('.zoom input',l.el),S=Math.round(fr.clientWidth*Math.min(2,devicePixelRatio||1));c.width=c.height=S;
     const show=()=>{clamp();zr.value=st.z;draw(c)},mark=()=>{dirty=true;show()};show();
     const pan=(dx,dy)=>{const[W,H]=dim(),k=sc(fr.clientWidth);st.x-=dx/k/W;st.y-=dy/k/H};
@@ -107,21 +107,21 @@ async function editPhoto(p){
         if(st.r){const[W,H]=dim(),mk=async(max,q)=>{const k=Math.min(1,max/Math.max(W,H)),n=cv(W*k,H*k),x=n.getContext('2d');x.scale(k,k);spin(x,W,H);return jpg(n,q)};Object.assign(o,{bv:uid(),w:W,h:H,blob:await mk(1400,.9),thumb:await mk(480,.8)})}
         if(st.z===1&&Math.abs(st.x-.5)<.002&&Math.abs(st.y-.5)<.002)Object.assign(o,{edit:null,cut:null,cutT:null});
         else{const B=cv(Math.min(1080,Math.max(480,Math.min(w,h)/st.z)));draw(B);const T=cv(440);draw(T);Object.assign(o,{edit:{x:st.x,y:st.y,z:st.z},cut:await jpg(B,.86),cutT:await jpg(T,.8)})}
-        out=o;close(l)}catch(x){console.error(x);b.disabled=false;toast('Gambar tidak dapat diproses. Cuba sekali lagi.',1)}};
+        out=o;close(l)}catch(x){console.error(x);b.disabled=false;toast(tr('Gambar tidak dapat diproses. Cuba sekali lagi.'),1)}};
   });
 }
-async function fixPhoto(p){const o=await editPhoto(p);if(!o)return false;try{await tx(s=>s('photos').put({...p,...o}))}catch(e){toast(failMsg(e),1);return false}dropUrl(p.id);await load();render(true);toast('Posisi gambar disimpan');return true}
+async function fixPhoto(p){const o=await editPhoto(p);if(!o)return false;try{await tx(s=>s('photos').put({...p,...o}))}catch(e){toast(failMsg(e),1);return false}dropUrl(p.id);await load();render(true);toast(tr('Posisi gambar disimpan'));return true}
 const pickFiles=(o={})=>new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept=o.accept||'image/*';if(o.multiple)i.multiple=true;if(o.camera)i.capture='environment';i.hidden=true;
   i.onchange=()=>{ok([...i.files]);i.remove()};i.oncancel=()=>{ok([]);i.remove()};document.body.append(i);i.click()});
 async function addPhotos(catId,files){
   if(!files.length)return;let good=0,bad=0,err;
   for(const f of files){
-    toast(files.length>1?`Menyimpan ${good+bad+1} daripada ${files.length}…`:'Menyimpan foto…',0,60000);
+    toast(files.length>1?tr('Menyimpan {0} daripada {1}…',good+bad+1,files.length):tr('Menyimpan foto…'),0,60000);
     let r;try{r=await shrink(f)}catch{bad++;continue}
     try{await tx(s=>s('photos').put({id:uid(),cat:catId,created:Date.now()+good,...r}));good++}catch(e){err=e;break}
   }
   keep();await load();render(true);
-  if(err)toast(failMsg(err),1);else if(bad)toast(`${good} foto disimpan. ${bad} fail tidak boleh dibaca.`,1);else toast(`${good} foto disimpan`);
+  if(err)toast(failMsg(err),1);else if(bad)toast(tr('{0} foto disimpan. {1} fail tidak boleh dibaca.',good,bad),1);else toast(tr('{0} foto disimpan',good));
 }
 const keep=()=>navigator.storage?.persist?.().catch(()=>{});
 
@@ -147,99 +147,99 @@ addEventListener('popstate',()=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length)close(stack.at(-1))});
 const ask=(t,p,yes)=>new Promise(ok=>{let v=false;
-  const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${esc(t)}"><h2>${esc(t)}</h2><div class="sc"><p>${esc(p)}</p></div><div class="foot"><button class="btn lite" data-x>Batal</button><button class="btn bad" data-y>${esc(yes)}</button></div></div>`,{onclose:()=>setTimeout(()=>ok(v))});
+  const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${esc(t)}"><h2>${esc(t)}</h2><div class="sc"><p>${esc(p)}</p></div><div class="foot"><button class="btn lite" data-x>${tr('Batal')}</button><button class="btn bad" data-y>${esc(yes)}</button></div></div>`,{onclose:()=>setTimeout(()=>ok(v))});
   $('[data-y]',l.el).onclick=()=>{v=true;close(l)}});
 let tt;function toast(m,bad,ms=bad?5000:2400){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',ms)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Borang: butang Simpan bertukar jadi ✓ hijau, kemudian helaian turun.
 function form(title,html,save,extra){
   let changed=false;
-  const l=layer('',`<div class="dim"></div><form class="sheet" novalidate aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="sc">${html}</div><div class="foot"><button type="button" class="btn lite" data-x>Batal</button><button class="btn" data-s>Simpan</button></div></form>`,{dirty:()=>changed});
+  const l=layer('',`<div class="dim"></div><form class="sheet" novalidate aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="sc">${html}</div><div class="foot"><button type="button" class="btn lite" data-x>${tr('Batal')}</button><button class="btn" data-s>${tr('Simpan')}</button></div></form>`,{dirty:()=>changed});
   const f=$('form',l.el),b=$('[data-s]',f);f.oninput=()=>changed=true;l.touch=()=>changed=true;extra?.(f,l);
   f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;$$('.err',f).forEach(x=>x.textContent='');
     b.disabled=true;let r;
     try{r=await save(Object.fromEntries(new FormData(f)),(n,m)=>{const x=$(`[data-e=${n}]`,f);x.textContent=m;x.scrollIntoView({block:'center'});$(`[name=${n}]`,f)?.focus();return false})}
     catch(err){console.error(err);toast(failMsg(err),1);r=false}
     if(r===false){b.disabled=false;bump(f);return}
-    b.classList.add('ok');b.innerHTML=ic('ok')+(r.ok||'Disimpan');keep();await load();await wait(520);await close(l);r.go?go(r.go):render(true);r.after?.()};
+    b.classList.add('ok');b.innerHTML=ic('ok')+(r.ok||tr('Disimpan'));keep();await load();await wait(520);await close(l);r.go?go(r.go):render(true);r.after?.()};
   return l;
 }
 
 /* ---------- Borang kucing ---------- */
 const radio=(n,o,v)=>Object.entries(o).map(([k,t])=>`<label><input type="radio" name="${n}" value="${k}" ${k===v?'checked':''}><span>${t}</span></label>`).join('');
-const SEX={jantan:'Jantan',betina:'Betina'}, NEU={ya:'Sudah',belum:'Belum',tidakpasti:'Tidak pasti'};
-const BREEDS=['Kucing kampung','Persian','British Shorthair','Maine Coon','Ragdoll','Siamese','Scottish Fold','Bengal','Munchkin','Kacukan'];
+const SEX={jantan:tr('Jantan'),betina:tr('Betina')}, NEU={ya:tr('Sudah'),belum:tr('Belum'),tidakpasti:tr('Tidak pasti')};
+const BREEDS=[tr('Kucing kampung'),'Persian','British Shorthair','Maine Coon','Ragdoll','Siamese','Scottish Fold','Bengal','Munchkin',tr('Kacukan')];
 function catForm(c){
   let pic=null,fix=null,coat=c?.coat||'oren';const old=c&&cover(c);
-  form(c?'Ubah profil':'Kucing baru',`
-  <div class="pick"><div class="av" data-av></div><div class="pb"><button type="button" class="btn lite" data-pick>${ic('cam')}Pilih gambar</button><button type="button" class="btn lite" data-fix>${ic('crop')}Atur posisi</button></div></div>
-  <label class="f"><span>Nama</span><input name="name" maxlength="40" autocomplete="off" value="${esc(c?.name)}"><div class="err" data-e="name" role="alert"></div></label>
-  <fieldset class="f"><legend>Jantina</legend><div class="chips">${radio('sex',SEX,c?.sex)}</div></fieldset>
-  <label class="f"><span>Tarikh lahir (anggaran pun boleh)</span><input type="date" name="born" max="${today()}" value="${esc(c?.born)}"><div class="err" data-e="born" role="alert"></div></label>
-  <label class="f"><span>Baka</span><input name="breed" maxlength="40" list="breeds" autocomplete="off" value="${esc(c?.breed)}"><datalist id="breeds">${BREEDS.map(b=>`<option value="${b}">`).join('')}</datalist></label>
-  <fieldset class="f"><legend>Warna bulu</legend><div class="chips coats">${Object.entries(COATS).map(([k,v])=>`<label><input type="radio" name="coat" value="${k}" ${k===coat?'checked':''}><span>${catFace(k)}${v.n}</span></label>`).join('')}</div></fieldset>
-  <fieldset class="f"><legend>Sudah dimandulkan?</legend><div class="chips">${radio('neuter',NEU,c?.neuter)}</div></fieldset>
-  <label class="f"><span>Nota</span><textarea name="note" maxlength="1000" placeholder="Contoh: suka ayam rebus, takut bunyi vakum">${esc(c?.note)}</textarea></label>`,
+  form(c?tr('Ubah profil'):tr('Kucing baru'),`
+  <div class="pick"><div class="av" data-av></div><div class="pb"><button type="button" class="btn lite" data-pick>${ic('cam')}${tr('Pilih gambar')}</button><button type="button" class="btn lite" data-fix>${ic('crop')}${tr('Atur posisi')}</button></div></div>
+  <label class="f"><span>${tr('Nama')}</span><input name="name" maxlength="40" autocomplete="off" value="${esc(c?.name)}"><div class="err" data-e="name" role="alert"></div></label>
+  <fieldset class="f"><legend>${tr('Jantina')}</legend><div class="chips">${radio('sex',SEX,c?.sex)}</div></fieldset>
+  <label class="f"><span>${tr('Tarikh lahir (anggaran pun boleh)')}</span><input type="date" name="born" max="${today()}" value="${esc(c?.born)}"><div class="err" data-e="born" role="alert"></div></label>
+  <label class="f"><span>${tr('Baka')}</span><input name="breed" maxlength="40" list="breeds" autocomplete="off" value="${esc(c?.breed)}"><datalist id="breeds">${BREEDS.map(b=>`<option value="${b}">`).join('')}</datalist></label>
+  <fieldset class="f"><legend>${tr('Warna bulu')}</legend><div class="chips coats">${Object.entries(COATS).map(([k,v])=>`<label><input type="radio" name="coat" value="${k}" ${k===coat?'checked':''}><span>${catFace(k)}${v.n}</span></label>`).join('')}</div></fieldset>
+  <fieldset class="f"><legend>${tr('Sudah dimandulkan?')}</legend><div class="chips">${radio('neuter',NEU,c?.neuter)}</div></fieldset>
+  <label class="f"><span>${tr('Nota')}</span><textarea name="note" maxlength="1000" placeholder="${tr('Contoh: suka ayam rebus, takut bunyi vakum')}">${esc(c?.note)}</textarea></label>`,
   async(d,bad)=>{
-    const name=d.name.trim();if(!name)return bad('name','Isi nama kucing dahulu.');
-    if(d.born&&(!isDate(d.born)||days(d.born)>0))return bad('born','Tarikh lahir tidak boleh pada masa depan.');
+    const name=d.name.trim();if(!name)return bad('name',tr('Isi nama kucing dahulu.'));
+    if(d.born&&(!isDate(d.born)||days(d.born)>0))return bad('born',tr('Tarikh lahir tidak boleh pada masa depan.'));
     const n={...c,id:c?.id||uid(),created:c?.created||Date.now(),name,sex:d.sex||'',born:d.born,breed:d.breed.trim(),coat:d.coat,neuter:d.neuter||'',note:d.note.trim()};
     const ph=pic&&{id:uid(),cat:n.id,created:Date.now(),...pic};if(ph)n.cover=ph.id;
     await tx(s=>{s('cats').put(n);if(ph)s('photos').put(ph);else if(fix)s('photos').put({...old,...fix});if(!S.meta.first)s('meta').put({id:'first',v:Date.now()})});
-    if(!ph&&fix)dropUrl(old.id);return{go:c?null:'#/kucing/'+n.id,after:()=>c||toast(`${name} sudah masuk buku!`)};
+    if(!ph&&fix)dropUrl(old.id);return{go:c?null:'#/kucing/'+n.id,after:()=>c||toast(tr('{0} sudah masuk buku!',name))};
   },(f,l)=>{
     let pu;const show=()=>{const n=pic||fix;if(pu)URL.revokeObjectURL(pu);pu=n&&URL.createObjectURL(n.cutT||n.thumb||old.thumb);$('[data-av]',f).innerHTML=n?`<img alt="" src="${pu}">`:old?`<img alt="" src="${url(old)}">`:catFace(coat);$('[data-fix]',f).hidden=!pic&&!old};show();
     $('[data-fix]',f).onclick=async()=>{const o=await editPhoto(pic||{...old,...fix});if(!o)return;if(pic)pic={...pic,...o};else fix={...fix,...o};l.touch();show()};
     $$('[name=coat]',f).forEach(r=>r.onchange=()=>{coat=r.value;show()});
-    $('[data-pick]',f).onclick=async()=>{const[x]=await pickFiles();if(!x)return;try{pic=await shrink(x);l.touch();show()}catch{toast('Gambar itu tidak boleh dibaca. Cuba gambar lain.',1)}};
+    $('[data-pick]',f).onclick=async()=>{const[x]=await pickFiles();if(!x)return;try{pic=await shrink(x);l.touch();show()}catch{toast(tr('Gambar itu tidak boleh dibaca. Cuba gambar lain.'),1)}};
   });
 }
 
 /* ---------- Borang kesihatan ---------- */
 function healthForm(catId,h,after){
   const kind=h?.kind||after?.kind||'vaksin';
-  form(h?'Ubah rekod':after?'Rekod yang baru dibuat':'Rekod baru',`
-  <fieldset class="f"><legend>Jenis</legend><div class="chips">${radio('kind',KIND,kind)}</div></fieldset>
-  <label class="f"><span>Butiran</span><input name="title" maxlength="80" autocomplete="off" placeholder="Contoh: nama vaksin atau sebab lawatan" value="${esc(h?.title??after?.title)}"></label>
-  <label class="f"><span>Tarikh dibuat</span><input type="date" name="date" max="${today()}" value="${esc(h?.date||today())}"><div class="err" data-e="date" role="alert"></div></label>
-  <label class="f"><span>Tarikh seterusnya (jika ada)</span><input type="date" name="next" value="${esc(h?.next)}"><div class="err" data-e="next" role="alert"></div></label>
-  <p class="memo">Ikut kad vaksin atau nasihat doktor haiwan.</p>
-  <label class="f"><span>Klinik</span><input name="place" maxlength="80" autocomplete="off" value="${esc(h?.place??after?.place)}"></label>
-  <label class="f"><span>Nota</span><textarea name="note" maxlength="1000">${esc(h?.note)}</textarea></label>`,
+  form(h?tr('Ubah rekod'):after?tr('Rekod yang baru dibuat'):tr('Rekod baru'),`
+  <fieldset class="f"><legend>${tr('Jenis')}</legend><div class="chips">${radio('kind',KIND,kind)}</div></fieldset>
+  <label class="f"><span>${tr('Butiran')}</span><input name="title" maxlength="80" autocomplete="off" placeholder="${tr('Contoh: nama vaksin atau sebab lawatan')}" value="${esc(h?.title??after?.title)}"></label>
+  <label class="f"><span>${tr('Tarikh dibuat')}</span><input type="date" name="date" max="${today()}" value="${esc(h?.date||today())}"><div class="err" data-e="date" role="alert"></div></label>
+  <label class="f"><span>${tr('Tarikh seterusnya (jika ada)')}</span><input type="date" name="next" value="${esc(h?.next)}"><div class="err" data-e="next" role="alert"></div></label>
+  <p class="memo">${tr('Ikut kad vaksin atau nasihat doktor haiwan.')}</p>
+  <label class="f"><span>${tr('Nama klinik')}</span><input name="place" maxlength="80" autocomplete="off" value="${esc(h?.place??after?.place)}"></label>
+  <label class="f"><span>${tr('Nota')}</span><textarea name="note" maxlength="1000">${esc(h?.note)}</textarea></label>`,
   async(d,bad)=>{
-    if(!isDate(d.date)||days(d.date)>0)return bad('date','Isi tarikh hari ini atau sebelumnya.');
-    if(d.next&&(!isDate(d.next)||d.next<=d.date))return bad('next','Tarikh seterusnya mesti selepas tarikh dibuat.');
+    if(!isDate(d.date)||days(d.date)>0)return bad('date',tr('Isi tarikh hari ini atau sebelumnya.'));
+    if(d.next&&(!isDate(d.next)||d.next<=d.date))return bad('next',tr('Tarikh seterusnya mesti selepas tarikh dibuat.'));
     const n={...h,id:h?.id||uid(),created:h?.created||Date.now(),cat:catId,kind:d.kind,title:d.title.trim(),date:d.date,next:d.next,place:d.place.trim(),note:d.note.trim(),done:h?.next===d.next?!!h?.done:false};
     await tx(s=>{s('health').put(n);if(after)s('health').put({...after,done:true})});return{};
   });
 }
 function weightForm(catId,r){
-  form(r?'Ubah berat':'Timbang hari ini',`
-  <label class="f"><span>Berat (kg)</span><input name="kg" inputmode="decimal" autocomplete="off" placeholder="Contoh: 4.2" value="${esc(r?.kg)}"><div class="err" data-e="kg" role="alert"></div></label>
-  <label class="f"><span>Tarikh</span><input type="date" name="date" max="${today()}" value="${esc(r?.date||today())}"><div class="err" data-e="date" role="alert"></div></label>
-  <p class="memo">Cara mudah: timbang diri sambil dukung kucing, kemudian tolak berat anda.</p>`,
+  form(r?tr('Ubah berat'):tr('Timbang hari ini'),`
+  <label class="f"><span>${tr('Berat (kg)')}</span><input name="kg" inputmode="decimal" autocomplete="off" placeholder="${tr('Contoh: 4.2')}" value="${esc(r?.kg)}"><div class="err" data-e="kg" role="alert"></div></label>
+  <label class="f"><span>${tr('Tarikh')}</span><input type="date" name="date" max="${today()}" value="${esc(r?.date||today())}"><div class="err" data-e="date" role="alert"></div></label>
+  <p class="memo">${tr('Cara mudah: timbang diri sambil dukung kucing, kemudian tolak berat anda.')}</p>`,
   async(d,bad)=>{
     const t=d.kg.trim().replace(',','.'),kg=Math.round(+t*100)/100;
-    if(!/^\d+(\.\d+)?$/.test(t)||kg<.05||kg>30)return bad('kg','Isi berat antara 0.05 hingga 30 kg.');
-    if(!isDate(d.date)||days(d.date)>0)return bad('date','Isi tarikh hari ini atau sebelumnya.');
+    if(!/^\d+(\.\d+)?$/.test(t)||kg<.05||kg>30)return bad('kg',tr('Isi berat antara 0.05 hingga 30 kg.'));
+    if(!isDate(d.date)||days(d.date)>0)return bad('date',tr('Isi tarikh hari ini atau sebelumnya.'));
     await tx(s=>s('weight').put({id:r?.id||uid(),created:r?.created||Date.now(),cat:catId,kg,date:d.date}));return{};
   });
 }
 function eventForm(c,r){
   let pic=null;const L=pics(c.id);
-  form(r?'Ubah kenangan':'Kenangan baru',`
-  <label class="f"><span>Apa yang berlaku?</span><input name="title" maxlength="80" list="ideas" autocomplete="off" value="${esc(r?.title)}"><datalist id="ideas">${['Hari pertama sampai rumah','Mandi kali pertama','Dapat kawan baru','Pindah rumah'].map(x=>`<option value="${x}">`).join('')}</datalist><div class="err" data-e="title" role="alert"></div></label>
-  <label class="f"><span>Tarikh</span><input type="date" name="date" max="${today()}" value="${esc(r?.date||today())}"><div class="err" data-e="date" role="alert"></div></label>
-  <fieldset class="f"><legend>Gambar (jika ada)</legend><div class="strip"><button type="button" class="newpic" data-np aria-label="Tambah foto baru">${ic('cam')}</button>${[{id:''},...L].map(p=>`<label><input type="radio" name="photo" value="${esc(p.id)}" ${p.id===(L.some(x=>x.id===r?.photo)?r.photo:'')?'checked':''}><span>${p.id?`<img alt="Foto album" src="${url(p)}">`:'Tiada'}</span></label>`).join('')}</div></fieldset>
-  <label class="f"><span>Cerita</span><textarea name="note" maxlength="1000">${esc(r?.note)}</textarea></label>`,
+  form(r?tr('Ubah kenangan'):tr('Kenangan baru'),`
+  <label class="f"><span>${tr('Apa yang berlaku?')}</span><input name="title" maxlength="80" list="ideas" autocomplete="off" value="${esc(r?.title)}"><datalist id="ideas">${[tr('Hari pertama sampai rumah'),tr('Mandi kali pertama'),tr('Dapat kawan baru'),tr('Pindah rumah')].map(x=>`<option value="${x}">`).join('')}</datalist><div class="err" data-e="title" role="alert"></div></label>
+  <label class="f"><span>${tr('Tarikh')}</span><input type="date" name="date" max="${today()}" value="${esc(r?.date||today())}"><div class="err" data-e="date" role="alert"></div></label>
+  <fieldset class="f"><legend>${tr('Gambar (jika ada)')}</legend><div class="strip"><button type="button" class="newpic" data-np aria-label="${tr('Tambah foto baru')}">${ic('cam')}</button>${[{id:''},...L].map(p=>`<label><input type="radio" name="photo" value="${esc(p.id)}" ${p.id===(L.some(x=>x.id===r?.photo)?r.photo:'')?'checked':''}><span>${p.id?`<img alt="${tr('Foto album')}" src="${url(p)}">`:tr('Tiada')}</span></label>`).join('')}</div></fieldset>
+  <label class="f"><span>${tr('Cerita')}</span><textarea name="note" maxlength="1000">${esc(r?.note)}</textarea></label>`,
   async(d,bad)=>{
-    const title=d.title.trim();if(!title)return bad('title','Isi tajuk kenangan dahulu.');
-    if(!isDate(d.date)||days(d.date)>0)return bad('date','Isi tarikh hari ini atau sebelumnya.');
+    const title=d.title.trim();if(!title)return bad('title',tr('Isi tajuk kenangan dahulu.'));
+    if(!isDate(d.date)||days(d.date)>0)return bad('date',tr('Isi tarikh hari ini atau sebelumnya.'));
     const ph=pic&&d.photo==='baru'&&{id:uid(),cat:c.id,created:Date.now(),...pic};
     await tx(s=>{if(ph)s('photos').put(ph);s('events').put({id:r?.id||uid(),created:r?.created||Date.now(),cat:c.id,title,date:d.date,note:d.note.trim(),photo:ph?ph.id:d.photo||''})});return{};
   },(f,l)=>{
-    $('[data-np]',f).onclick=async()=>{const[x]=await pickFiles();if(!x)return;try{pic=await shrink(x)}catch{return toast('Gambar itu tidak boleh dibaca. Cuba gambar lain.',1)}
-      $('[value=baru]',f)?.closest('label').remove();$('[data-np]',f).insertAdjacentHTML('afterend',`<label><input type="radio" name="photo" value="baru" checked><span><img alt="Foto baru" src="${URL.createObjectURL(pic.thumb)}"></span></label>`);l.touch()};
+    $('[data-np]',f).onclick=async()=>{const[x]=await pickFiles();if(!x)return;try{pic=await shrink(x)}catch{return toast(tr('Gambar itu tidak boleh dibaca. Cuba gambar lain.'),1)}
+      $('[value=baru]',f)?.closest('label').remove();$('[data-np]',f).insertAdjacentHTML('afterend',`<label><input type="radio" name="photo" value="baru" checked><span><img alt="${tr('Foto baru')}" src="${URL.createObjectURL(pic.thumb)}"></span></label>`);l.touch()};
   });
 }
 const gcal=(c,h)=>`https://calendar.google.com/calendar/render?${new URLSearchParams({action:'TEMPLATE',text:`${KIND[h.kind]}: ${c.name}`,dates:h.next.replace(/-/g,'')+'/'+shift(h.next,1).replace(/-/g,''),details:h.title||''})}`;
@@ -249,7 +249,7 @@ let shown=null,tab='profil',tabCat=null,allDue=false;
 const go=h=>{if(location.hash===h)render();else{history.pushState(null,'',h);render()}};
 const avatar=c=>{const p=cover(c);return `<span class="av">${p?`<img alt="" src="${url(p)}">`:catFace(c.coat)}</span>`};
 const HAT='<svg class="hat" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 8 50 54H10Z" fill="#5A3478" stroke="#5A3478" stroke-width="4" stroke-linejoin="round"/><path d="M23 26l17 8M17 41l28 9" stroke="#FFD366" stroke-width="5"/><circle cx="30" cy="8" r="7" fill="#FF7A66"/></svg>';
-const dueList=()=>[...S.health.filter(h=>h.next&&!h.done&&catOf(h.cat)),...S.cats.flatMap(c=>{const b=bday(c.born);return b&&!b.today&&days(b.date)<=30?[{cat:c.id,kind:'lahir',next:b.date,title:`genap ${b.age} tahun`}]:[]})].sort((a,b)=>a.next.localeCompare(b.next));
+const dueList=()=>[...S.health.filter(h=>h.next&&!h.done&&catOf(h.cat)),...S.cats.flatMap(c=>{const b=bday(c.born);return b&&!b.today&&days(b.date)<=30?[{cat:c.id,kind:'lahir',next:b.date,title:tr('genap {0} tahun',b.age)}]:[]})].sort((a,b)=>a.next.localeCompare(b.next));
 function render(still){
   if(location.hash!==shown)scrollTo(0,0);shown=location.hash;app.classList.toggle('still',!!still);
   const m=shown.match(/^#\/kucing\/(\w+)/),c=m&&catOf(m[1]);
@@ -263,86 +263,86 @@ function viewHome(){
   const due=dueList(),n=S.cats.length,list=allDue?due:due.slice(0,3);
   const party=S.cats.filter(c=>bday(c.born)?.today);if(party.length&&!viewHome.done){viewHome.done=true;confetti()}
   const since=S.meta.backup||S.meta.first,old=n&&since&&Date.now()-since>(S.meta.backup?30:3)*864e5;
-  app.innerHTML=`<header class="top"><div><h1>Buku Kucing</h1><p>${n?`${n} ekor kucing dalam buku`:'Semua tentang si bulus'}<span data-sync>${Cloud.label()}</span></p></div><button class="round" data-set aria-label="Tetapan dan sandaran">${ic('gear')}</button></header>
-  <div class="peek"><button data-meow aria-label="Usap kucing">${catFace('oren')}</button><span class="meow">Meow!</span></div>
-  <section class="due"><i class="paw l"></i><i class="paw r"></i><h2>Tarikh akan datang</h2>${due.length?list.map(h=>{const c=catOf(h.cat),w=when(h.next);return `<button class="duerow ${pal(c)}" data-due="${esc(c.id)}" data-k="${h.kind}">${avatar(c)}<span><b>${esc(c.name)}</b><small>${KNAME(h.kind)}${h.title?' · '+esc(h.title):''}</small></span><span class="when ${w[0]}">${w[1]}</span></button>`}).join('')+(due.length>3?`<button class="more" data-more>${allDue?'Tunjuk sedikit':`Lihat semua ${due.length} tarikh`}</button>`:''):`<p class="none">${n?'Tiada tarikh lagi. Tambah rekod vaksin atau klinik di halaman kucing.':'Tarikh vaksin dan klinik akan muncul di sini.'}</p>`}</section>
-  ${party.map(c=>`<button class="note party ${pal(c)}" data-cat="${esc(c.id)}">${avatar(c)}<span><b>Selamat hari lahir, ${esc(c.name)}!</b><small>Hari ini genap ${bday(c.born).age} tahun.</small></span></button>`).join('')}
-  ${old?`<button class="note" data-set>${ic('save')}<span><b>Masa untuk buat sandaran</b><small>${S.meta.backup?'Sandaran terakhir sudah lebih 30 hari.':'Data anda belum ada salinan lain.'}</small></span></button>`:''}
-  ${n?`<h2 class="sec">Kucing saya</h2><div class="grid">${S.cats.map((c,i)=>`<button class="catcard ${pal(c)}" style="--n:${i}" data-cat="${esc(c.id)}">${party.includes(c)?HAT:''}${avatar(c)}<h3>${esc(c.name)}</h3><p>${esc(age(c.born)||c.breed||COATS[c.coat]?.n||'')}</p></button>`).join('')}<button class="addcard" data-add>${ic('plus')}Tambah kucing</button></div>`
-  :`<div class="empty"><div class="gang">${['kelabu','calico','tuxedo','krim'].map((k,i)=>`<span class="p${i+1}" style="--n:${i}">${catFace(k)}</span>`).join('')}</div><h2>Siapa kucing pertama?</h2><p>Isi nama dan gambar dahulu. Butiran lain boleh ditambah kemudian.</p><button class="btn" data-add>${ic('plus')}Tambah kucing</button></div>`}`;
+  app.innerHTML=`<header class="top"><div><h1>Buku Kucing</h1><p>${n?tr('{0} ekor kucing dalam buku',n):tr('Semua tentang si bulus')}<span data-sync>${Cloud.label()}</span></p></div><button class="round" data-set aria-label="${tr('Tetapan dan sandaran')}">${ic('gear')}</button></header>
+  <div class="peek"><button data-meow aria-label="${tr('Usap kucing')}">${catFace('oren')}</button><span class="meow">Meow!</span></div>
+  <section class="due"><i class="paw l"></i><i class="paw r"></i><h2>${tr('Tarikh akan datang')}</h2>${due.length?list.map(h=>{const c=catOf(h.cat),w=when(h.next);return `<button class="duerow ${pal(c)}" data-due="${esc(c.id)}" data-k="${h.kind}">${avatar(c)}<span><b>${esc(c.name)}</b><small>${KNAME(h.kind)}${h.title?' · '+esc(h.title):''}</small></span><span class="when ${w[0]}">${w[1]}</span></button>`}).join('')+(due.length>3?`<button class="more" data-more>${allDue?tr('Tunjuk sedikit'):tr('Lihat semua {0} tarikh',due.length)}</button>`:''):`<p class="none">${n?tr('Tiada tarikh lagi. Tambah rekod vaksin atau klinik di halaman kucing.'):tr('Tarikh vaksin dan klinik akan muncul di sini.')}</p>`}</section>
+  ${party.map(c=>`<button class="note party ${pal(c)}" data-cat="${esc(c.id)}">${avatar(c)}<span><b>${tr('Selamat hari lahir, {0}!',esc(c.name))}</b><small>${tr('Hari ini genap {0} tahun.',bday(c.born).age)}</small></span></button>`).join('')}
+  ${old?`<button class="note" data-set>${ic('save')}<span><b>${tr('Masa untuk buat sandaran')}</b><small>${S.meta.backup?tr('Sandaran terakhir sudah lebih 30 hari.'):tr('Data anda belum ada salinan lain.')}</small></span></button>`:''}
+  ${n?`<h2 class="sec">${tr('Kucing saya')}</h2><div class="grid">${S.cats.map((c,i)=>`<button class="catcard ${pal(c)}" style="--n:${i}" data-cat="${esc(c.id)}">${party.includes(c)?HAT:''}${avatar(c)}<h3>${esc(c.name)}</h3><p>${esc(age(c.born)||c.breed||COATS[c.coat]?.n||'')}</p></button>`).join('')}<button class="addcard" data-add>${ic('plus')}${tr('Tambah kucing')}</button></div>`
+  :`<div class="empty"><div class="gang">${['kelabu','calico','tuxedo','krim'].map((k,i)=>`<span class="p${i+1}" style="--n:${i}">${catFace(k)}</span>`).join('')}</div><h2>${tr('Siapa kucing pertama?')}</h2><p>${tr('Isi nama dan gambar dahulu. Butiran lain boleh ditambah kemudian.')}</p><button class="btn" data-add>${ic('plus')}${tr('Tambah kucing')}</button></div>`}`;
   $$('[data-set]').forEach(b=>b.onclick=()=>go('#/tetapan'));$('[data-add]').onclick=()=>catForm();
   $$('[data-cat]').forEach(b=>b.onclick=()=>go('#/kucing/'+b.dataset.cat));
   $$('[data-due]').forEach(b=>b.onclick=()=>{tab=b.dataset.k==='lahir'?'profil':'sihat';tabCat=b.dataset.due;go('#/kucing/'+b.dataset.due)});
   if($('[data-more]'))$('[data-more]').onclick=()=>{allDue=!allDue;render(true)};
   let mt;$('[data-meow]').onclick=()=>{const m=$('.meow');m.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('on'),1100)};
 }
-const TABS=[['profil','Profil','user'],['foto','Foto','pic'],['sihat','Kesihatan','heart'],['kenangan','Kenangan','time']];
+const TABS=[['profil',tr('Profil'),'user'],['foto',tr('Foto'),'pic'],['sihat',tr('Kesihatan'),'heart'],['kenangan',tr('Kenangan'),'time']];
 function viewCat(c){
   if(tabCat!==c.id){tab='profil';tabCat=c.id}
   const p=cover(c),t=TABS.findIndex(x=>x[0]===tab);
-  app.innerHTML=`<div class="${pal(c)}"><div class="hero ${p?'pic':''}">${p?`<img alt="Gambar ${esc(c.name)}" src="${url(p,1)}">`:catFace(c.coat)}<div class="bar"><button class="round" data-back aria-label="Kembali">${ic('back')}</button><span class="rr">${p?`<button class="round" data-crop aria-label="Atur posisi gambar">${ic('crop')}</button>`:''}<button class="round" data-del aria-label="Padam ${esc(c.name)}">${ic('bin')}</button></span></div></div>
+  app.innerHTML=`<div class="${pal(c)}"><div class="hero ${p?'pic':''}">${p?`<img alt="${tr('Gambar')} ${esc(c.name)}" src="${url(p,1)}">`:catFace(c.coat)}<div class="bar"><button class="round" data-back aria-label="${tr('Kembali')}">${ic('back')}</button><span class="rr">${p?`<button class="round" data-crop aria-label="${tr('Atur posisi gambar')}">${ic('crop')}</button>`:''}<button class="round" data-del aria-label="${tr('Padam')} ${esc(c.name)}">${ic('bin')}</button></span></div></div>
   <div class="body"><div class="name"><h1>${esc(c.name)}</h1>${age(c.born)?`<span class="tag">${age(c.born)}</span>`:''}</div>
   <div class="tabs" role="tablist" style="--t:${t}"><i class="pill"></i>${TABS.map(x=>`<button role="tab" data-tab="${x[0]}" aria-selected="${x[0]===tab}">${ic(x[2])}${x[1]}</button>`).join('')}</div><div id="pane" role="tabpanel"></div></div><button class="btn fab"></button></div>`;
   $('[data-back]').onclick=()=>go('#/');if(p)$('[data-crop]').onclick=()=>fixPhoto(cover(catOf(c.id)));
   $('[data-del]').onclick=async()=>{
-    if(!await ask(`Padam ${c.name}?`,`Profil, ${pics(c.id).length} foto, kenangan dan semua rekod ${c.name} akan dipadam. Tindakan ini tidak boleh dibatalkan.`,'Padam'))return;
-    try{await tx(s=>{s('cats').delete(c.id);pics(c.id).forEach(x=>s('photos').delete(x.id));['health','weight','events'].forEach(n=>S[n].filter(h=>h.cat===c.id).forEach(h=>s(n).delete(h.id)))});await load();go('#/');toast(`${c.name} dipadam`)}catch{toast('Tidak dapat padam. Cuba sekali lagi.',1)}};
+    if(!await ask(tr('Padam {0}?',c.name),tr('Profil, {0} foto, kenangan dan semua rekod {1} akan dipadam. Tindakan ini tidak boleh dibatalkan.',pics(c.id).length,c.name),tr('Padam')))return;
+    try{await tx(s=>{s('cats').delete(c.id);pics(c.id).forEach(x=>s('photos').delete(x.id));['health','weight','events'].forEach(n=>S[n].filter(h=>h.cat===c.id).forEach(h=>s(n).delete(h.id)))});await load();go('#/');toast(tr('{0} dipadam',c.name))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
   $$('[data-tab]').forEach((b,i)=>b.onclick=()=>{tab=b.dataset.tab;app.classList.remove('still');$('.tabs').style.setProperty('--t',i);$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));pane(c)});
   pane(c);
 }
 function pane(c){
   const el=$('#pane'),fab=$('.fab');let h='';
   if(tab==='profil'){
-    const F=[['Jantina',SEX[c.sex]],['Tarikh lahir',isDate(c.born)&&fmt(c.born)],['Baka',c.breed],['Warna',COATS[c.coat]?.n],['Mandul',NEU[c.neuter]]].filter(x=>x[1]);
-    h=`<div class="facts">${F.map(x=>`<div class="fact"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}${c.note?`<div class="fact w"><small>Nota</small>${esc(c.note)}</div>`:''}</div><button class="btn lite wide" data-card>${ic('share')}Buat kad untuk dikongsi</button>`;
-    const b=bday(c.born);if(b?.today)h=`<div class="note party" style="margin:0 0 14px">${ic('cake')}<span><b>Selamat hari lahir!</b><small>Hari ini genap ${b.age} tahun.</small></span></div>`+h;
-    fab.innerHTML=ic('edit')+'Ubah profil';fab.onclick=()=>catForm(c);
+    const F=[[tr('Jantina'),SEX[c.sex]],[tr('Tarikh lahir'),isDate(c.born)&&fmt(c.born)],[tr('Baka'),c.breed],[tr('Warna'),COATS[c.coat]?.n],[tr('Mandul'),NEU[c.neuter]]].filter(x=>x[1]);
+    h=`<div class="facts">${F.map(x=>`<div class="fact"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}${c.note?`<div class="fact w"><small>${tr('Nota')}</small>${esc(c.note)}</div>`:''}</div><button class="btn lite wide" data-card>${ic('share')}${tr('Buat kad untuk dikongsi')}</button>`;
+    const b=bday(c.born);if(b?.today)h=`<div class="note party" style="margin:0 0 14px">${ic('cake')}<span><b>${tr('Selamat hari lahir!')}</b><small>${tr('Hari ini genap {0} tahun.',b.age)}</small></span></div>`+h;
+    fab.innerHTML=ic('edit')+tr('Ubah profil');fab.onclick=()=>catForm(c);
   }else if(tab==='foto'){
     const L=pics(c.id),cv=cover(c);
-    h=L.length?`<div class="pics">${L.map((p,i)=>`<button data-pic="${esc(p.id)}" style="--n:${i};aspect-ratio:${p.cut?1:Math.min(1.6,Math.max(.62,p.w/p.h||1))}" aria-label="Buka foto ${i+1}"><img alt="" src="${url(p)}">${p===cv?`<span class="star">${ic('star')}</span>`:''}</button>`).join('')}</div>`:`<div class="empty"><h2>Belum ada foto</h2><p>Tambah foto ${esc(c.name)} yang paling comel.</p></div>`;
-    fab.innerHTML=ic('plus')+'Tambah foto';fab.onclick=()=>{
-      const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="Tambah foto"><h2>Tambah foto</h2><div class="sc two"><button class="btn" data-c>${ic('cam')}Kamera</button><button class="btn" data-g>${ic('pic')}Galeri</button></div><div class="foot"><button class="btn lite" data-x>Batal</button></div></div>`);
+    h=L.length?`<div class="pics">${L.map((p,i)=>`<button data-pic="${esc(p.id)}" style="--n:${i};aspect-ratio:${p.cut?1:Math.min(1.6,Math.max(.62,p.w/p.h||1))}" aria-label="${tr('Buka foto')} ${i+1}"><img alt="" src="${url(p)}">${p===cv?`<span class="star">${ic('star')}</span>`:''}</button>`).join('')}</div>`:`<div class="empty"><h2>${tr('Belum ada foto')}</h2><p>${tr('Tambah foto {0} yang paling comel.',esc(c.name))}</p></div>`;
+    fab.innerHTML=ic('plus')+tr('Tambah foto');fab.onclick=()=>{
+      const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${tr('Tambah foto')}"><h2>${tr('Tambah foto')}</h2><div class="sc two"><button class="btn" data-c>${ic('cam')}${tr('Kamera')}</button><button class="btn" data-g>${ic('pic')}${tr('Galeri')}</button></div><div class="foot"><button class="btn lite" data-x>${tr('Batal')}</button></div></div>`);
       const run=async o=>{const f=pickFiles(o);close(l);addPhotos(c.id,await f)};$('[data-c]',l.el).onclick=()=>run({camera:1});$('[data-g]',l.el).onclick=()=>run({multiple:1})};
   }else if(tab==='kenangan'){
-    const L=S.events.filter(x=>x.cat===c.id),b=isDate(c.born)&&`<li class="ev"><i></i><small>${fmt(c.born)}</small><b>${esc(c.name)} lahir</b></li>`;
-    h=(L.length?'':`<div class="empty"><h2>Belum ada kenangan</h2><p>Mulakan dengan hari pertama ${esc(c.name)} sampai ke rumah.</p></div>`)+`<ol class="line">${L.filter(e=>!c.born||e.date>=c.born).map(evRow).join('')}${b||''}${L.filter(e=>c.born&&e.date<c.born).map(evRow).join('')}</ol>`;
-    fab.innerHTML=ic('plus')+'Tambah kenangan';fab.onclick=()=>eventForm(c);
+    const L=S.events.filter(x=>x.cat===c.id),b=isDate(c.born)&&`<li class="ev"><i></i><small>${fmt(c.born)}</small><b>${tr('{0} lahir',esc(c.name))}</b></li>`;
+    h=(L.length?'':`<div class="empty"><h2>${tr('Belum ada kenangan')}</h2><p>${tr('Mulakan dengan hari pertama {0} sampai ke rumah.',esc(c.name))}</p></div>`)+`<ol class="line">${L.filter(e=>!c.born||e.date>=c.born).map(evRow).join('')}${b||''}${L.filter(e=>c.born&&e.date<c.born).map(evRow).join('')}</ol>`;
+    fab.innerHTML=ic('plus')+tr('Tambah kenangan');fab.onclick=()=>eventForm(c);
   }else{
     const L=S.health.filter(x=>x.cat===c.id);
-    h=L.length?L.map(r=>{const w=r.next&&!r.done&&when(r.next);return `<article class="rec"><button class="rech" data-rec="${esc(r.id)}" aria-label="Buka rekod ${KIND[r.kind]} ${fmt(r.date)}"><span class="ic ${KPAL[r.kind]}">${ic(r.kind)}</span><span><b>${esc(r.title||KIND[r.kind])}</b><small>${r.title?KIND[r.kind]+' · ':''}${fmt(r.date)}${r.place?' · '+esc(r.place):''}</small></span>${ic('edit')}</button>${r.note?`<p class="memo">${esc(r.note)}</p>`:''}${w?`<div class="next"><div class="r"><span>Seterusnya: <b>${fmt(r.next)}</b></span><span class="when ${w[0]}">${days(r.next)>=60?`${days(r.next)} hari lagi`:w[1]}</span></div><div class="acts"><a class="btn lite" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(gcal(c,r))}">${ic('cal')}Kalendar</a><button class="btn" data-done="${esc(r.id)}">${ic('ok')}Sudah buat</button></div></div>`:''}</article>`}).join(''):`<div class="empty"><h2>Belum ada rekod</h2><p>Simpan vaksin, ubat cacing dan lawatan klinik supaya tarikhnya tidak terlepas.</p></div>`;
-    h=weightCard(c)+`<h2 class="sec">Rekod kesihatan</h2>`+h;
-    fab.innerHTML=ic('plus')+'Tambah rekod';fab.onclick=()=>healthForm(c.id);
+    h=L.length?L.map(r=>{const w=r.next&&!r.done&&when(r.next);return `<article class="rec"><button class="rech" data-rec="${esc(r.id)}" aria-label="${tr('Buka rekod')} ${KIND[r.kind]} ${fmt(r.date)}"><span class="ic ${KPAL[r.kind]}">${ic(r.kind)}</span><span><b>${esc(r.title||KIND[r.kind])}</b><small>${r.title?KIND[r.kind]+' · ':''}${fmt(r.date)}${r.place?' · '+esc(r.place):''}</small></span>${ic('edit')}</button>${r.note?`<p class="memo">${esc(r.note)}</p>`:''}${w?`<div class="next"><div class="r"><span>${tr('Seterusnya:')} <b>${fmt(r.next)}</b></span><span class="when ${w[0]}">${days(r.next)>=60?tr('{0} hari lagi',days(r.next)):w[1]}</span></div><div class="acts"><a class="btn lite" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(gcal(c,r))}">${ic('cal')}${tr('Kalendar')}</a><button class="btn" data-done="${esc(r.id)}">${ic('ok')}${tr('Sudah buat')}</button></div></div>`:''}</article>`}).join(''):`<div class="empty"><h2>${tr('Belum ada rekod')}</h2><p>${tr('Simpan vaksin, ubat cacing dan lawatan klinik supaya tarikhnya tidak terlepas.')}</p></div>`;
+    h=weightCard(c)+`<h2 class="sec">${tr('Rekod kesihatan')}</h2>`+h;
+    fab.innerHTML=ic('plus')+tr('Tambah rekod');fab.onclick=()=>healthForm(c.id);
   }
   el.innerHTML=`<div class="pane">${h}</div>`;
   $$('[data-pic]',el).forEach(b=>b.onclick=()=>viewPic(c,S.photos.find(p=>p.id===b.dataset.pic)));
   $$('[data-rec]',el).forEach(b=>b.onclick=()=>recMenu(c,S.health.find(x=>x.id===b.dataset.rec)));
   if($('[data-card]',el))$('[data-card]',el).onclick=()=>shareCard(c);
-  $$('[data-ev]',el).forEach(b=>b.onclick=()=>{const r=S.events.find(x=>x.id===b.dataset.ev);menu(r.title,()=>eventForm(c,r),'events',r,'Kenangan')});
+  $$('[data-ev]',el).forEach(b=>b.onclick=()=>{const r=S.events.find(x=>x.id===b.dataset.ev);menu(r.title,()=>eventForm(c,r),'events',r,tr('Kenangan'))});
   $$('[data-evp]',el).forEach(b=>b.onclick=()=>viewPic(c,S.photos.find(p=>p.id===b.dataset.evp)));
   if($('[data-w]',el))$('[data-w]',el).onclick=()=>weightForm(c.id);
-  $$('[data-wr]',el).forEach(b=>b.onclick=()=>{const r=S.weight.find(x=>x.id===b.dataset.wr);menu(`${r.kg} kg`,()=>weightForm(c.id,r),'weight',r,'Rekod berat')});
+  $$('[data-wr]',el).forEach(b=>b.onclick=()=>{const r=S.weight.find(x=>x.id===b.dataset.wr);menu(`${r.kg} kg`,()=>weightForm(c.id,r),'weight',r,tr('Rekod berat'))});
   $$('[data-done]',el).forEach(b=>b.onclick=()=>healthForm(c.id,null,S.health.find(x=>x.id===b.dataset.done)));
 }
-const recMenu=(c,r)=>menu(r.title||KIND[r.kind],()=>healthForm(c.id,r),'health',r,'Rekod');
+const recMenu=(c,r)=>menu(r.title||KIND[r.kind],()=>healthForm(c.id,r),'health',r,tr('Rekod'));
 function menu(title,edit,store,r,noun){
-  const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="sc two"><button class="btn" data-ed>${ic('edit')}Ubah</button><button class="btn bad" data-rm>${ic('bin')}Padam</button></div><div class="foot"><button class="btn lite" data-x>Batal</button></div></div>`);
+  const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="sc two"><button class="btn" data-ed>${ic('edit')}${tr('Ubah')}</button><button class="btn bad" data-rm>${ic('bin')}${tr('Padam')}</button></div><div class="foot"><button class="btn lite" data-x>${tr('Batal')}</button></div></div>`);
   $('[data-ed]',l.el).onclick=async()=>{await close(l);edit()};
-  $('[data-rm]',l.el).onclick=async()=>{await close(l);if(!await ask(`Padam ${noun.toLowerCase()} ini?`,`${title}, ${fmt(r.date)}. Tindakan ini tidak boleh dibatalkan.`,'Padam'))return;
-    try{await tx(s=>s(store).delete(r.id));await load();render(true);toast(`${noun} dipadam`)}catch{toast('Tidak dapat padam. Cuba sekali lagi.',1)}};
+  $('[data-rm]',l.el).onclick=async()=>{await close(l);if(!await ask(tr('Padam {0} ini?',noun.toLowerCase()),tr('{0}, {1}. Tindakan ini tidak boleh dibatalkan.',title,fmt(r.date)),tr('Padam')))return;
+    try{await tx(s=>s(store).delete(r.id));await load();render(true);toast(tr('{0} dipadam',noun))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
 }
-const evRow=e=>{const p=e.photo&&S.photos.find(x=>x.id===e.photo);return `<li class="ev"><i></i><button class="evh" data-ev="${esc(e.id)}"><span><small>${fmt(e.date)}</small><b>${esc(e.title)}</b></span>${ic('edit')}</button>${p?`<button class="evp" data-evp="${esc(p.id)}" aria-label="Buka foto"><img alt="" src="${url(p,1)}"></button>`:''}${e.note?`<p class="memo">${esc(e.note)}</p>`:''}</li>`};
+const evRow=e=>{const p=e.photo&&S.photos.find(x=>x.id===e.photo);return `<li class="ev"><i></i><button class="evh" data-ev="${esc(e.id)}"><span><small>${fmt(e.date)}</small><b>${esc(e.title)}</b></span>${ic('edit')}</button>${p?`<button class="evp" data-evp="${esc(p.id)}" aria-label="${tr('Buka foto')}"><img alt="" src="${url(p,1)}"></button>`:''}${e.note?`<p class="memo">${esc(e.note)}</p>`:''}</li>`};
 function weightCard(c){
-  const L=S.weight.filter(x=>x.cat===c.id),n=L[0],o=L[1],btn=`<button class="btn lite" data-w>${ic('plus')}Timbang</button>`;
-  if(!n)return `<section class="rec wt"><div class="wh"><span class="ic p3">${ic('scale')}</span><span><b>Berat badan</b><small>Belum ada rekod</small></span>${btn}</div></section>`;
+  const L=S.weight.filter(x=>x.cat===c.id),n=L[0],o=L[1],btn=`<button class="btn lite" data-w>${ic('plus')}${tr('Timbang')}</button>`;
+  if(!n)return `<section class="rec wt"><div class="wh"><span class="ic p3">${ic('scale')}</span><span><b>${tr('Berat badan')}</b><small>${tr('Belum ada rekod')}</small></span>${btn}</div></section>`;
   const d=o&&Math.round((n.kg-o.kg)*100)/100;
-  return `<section class="rec wt"><div class="wh"><span><small>Berat badan, ${fmt(n.date)}</small><b class="big">${n.kg} kg</b></span>${btn}</div>${o?`<p>${d?`${d>0?'Naik':'Turun'} ${Math.abs(d)} kg`:'Tiada perubahan'} sejak ${fmt(o.date)}</p>`:''}${L.length>1?chart([...L].reverse()):'<p class="memo">Graf muncul selepas timbangan kedua.</p>'}
-  <details><summary>Semua timbangan (${L.length})</summary>${L.map(r=>`<button class="wr" data-wr="${esc(r.id)}"><span>${fmt(r.date)}</span><b>${r.kg} kg</b>${ic('edit')}</button>`).join('')}</details></section>`;
+  return `<section class="rec wt"><div class="wh"><span><small>${tr('Berat badan,')} ${fmt(n.date)}</small><b class="big">${n.kg} kg</b></span>${btn}</div>${o?`<p>${d?`${d>0?tr('Naik'):tr('Turun')} ${Math.abs(d)} kg`:tr('Tiada perubahan')} ${tr('sejak')} ${fmt(o.date)}</p>`:''}${L.length>1?chart([...L].reverse()):`<p class="memo">${tr('Graf muncul selepas timbangan kedua.')}</p>`}
+  <details><summary>${tr('Semua timbangan ({0})',L.length)}</summary>${L.map(r=>`<button class="wr" data-wr="${esc(r.id)}"><span>${fmt(r.date)}</span><b>${r.kg} kg</b>${ic('edit')}</button>`).join('')}</details></section>`;
 }
 function chart(L){
   const W=330,H=150,l=8,r=44,t=16,b=26,T=L.map(x=>-days(x.date)),k=L.map(x=>x.kg),t0=T[0],t1=T.at(-1),span=t0-t1;
   let lo=Math.min(...k),hi=Math.max(...k);const pad=Math.max(.1,(hi-lo)*.2);lo-=pad;hi+=pad;
   const X=i=>l+(span?(t0-T[i])/span:i/(L.length-1))*(W-l-r),Y=v=>t+(hi-v)/(hi-lo)*(H-t-b),P=L.map((x,i)=>`${X(i).toFixed(1)} ${Y(x.kg).toFixed(1)}`),mn=Math.min(...k),mx=Math.max(...k);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf berat dari ${k[0]} kg pada ${fmt(L[0].date)} ke ${k.at(-1)} kg pada ${fmt(L.at(-1).date)}">
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr('Graf berat dari {0} kg pada {1} ke {2} kg pada',k[0],fmt(L[0].date),k.at(-1))} ${fmt(L.at(-1).date)}">
   ${(mn===mx?[mn]:[mn,mx]).map(v=>`<path d="M${l} ${Y(v)}H${W-r+4}" stroke="#EFE2D2" stroke-width="1.5"/><text x="${W-r+9}" y="${Y(v)+4}">${v}</text>`).join('')}
   <path d="M${P.join('L')}L${X(L.length-1)} ${H-b}L${l} ${H-b}Z" fill="#DFD3F8" opacity=".55"/><path d="M${P.join('L')}" fill="none" stroke="#5A3478" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
   ${L.length<=20?P.map((q,i)=>`<circle cx="${q.split(' ')[0]}" cy="${q.split(' ')[1]}" r="${i===L.length-1?6:3.5}" fill="${i===L.length-1?'#FF7A66':'#5A3478'}"/>`).join(''):''}
@@ -361,23 +361,23 @@ async function makeCard(c){
   x.fillStyle='#fff';rr(60,890,960,400,70);x.fill();
   const fit=(t,f,z,w)=>{do x.font=`600 ${z}px ${f}, sans-serif`;while(x.measureText(t).width>w&&(z-=2)>20)};
   x.fillStyle='#3B2A4A';x.textBaseline='alphabetic';fit(c.name,'Fredoka',104,860);x.fillText(c.name,110,1010);
-  const F=[['Umur',age(c.born)],['Jantina',SEX[c.sex]],['Baka',c.breed],['Warna',COATS[c.coat]?.n]].filter(q=>q[1]);
+  const F=[[tr('Umur'),age(c.born)],[tr('Jantina'),SEX[c.sex]],[tr('Baka'),c.breed],[tr('Warna'),COATS[c.coat]?.n]].filter(q=>q[1]);
   F.forEach((q,i)=>{const X=110+(i%2)*440,Y=1078+(i>>1)*92;x.fillStyle='#6F5F7E';x.font='600 28px Nunito, sans-serif';x.fillText(q[0],X,Y);x.fillStyle='#3B2A4A';fit(q[1],'Nunito',38,410);x.fillText(q[1],X,Y+42)});
   return new Promise((ok,no)=>v.toBlob(b=>b?ok(b):no(new Error('img')),'image/jpeg',.92));
 }
 async function shareCard(c){
-  let b;try{b=await makeCard(c)}catch(e){console.error(e);return toast('Kad tidak dapat dibuat. Cuba sekali lagi.',1)}
+  let b;try{b=await makeCard(c)}catch(e){console.error(e);return toast(tr('Kad tidak dapat dibuat. Cuba sekali lagi.'),1)}
   const file=new File([b],`kad-${c.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'kucing'}.jpg`,{type:'image/jpeg'}),u=URL.createObjectURL(b),can=navigator.canShare?.({files:[file]});
-  const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="Kad profil"><h2>Kad ${esc(c.name)}</h2><div class="sc"><img class="cardimg" alt="Kad profil ${esc(c.name)}" src="${u}"></div><div class="foot"><button class="btn lite" data-dl>${ic('save')}Simpan</button>${can?`<button class="btn" data-sh>${ic('share')}Kongsi</button>`:''}</div></div>`,{onclose:()=>setTimeout(()=>URL.revokeObjectURL(u),60000)});
-  $('[data-dl]',l.el).onclick=()=>{const a=document.createElement('a');a.href=u;a.download=file.name;a.click();toast('Kad dimuat turun')};
-  if(can)$('[data-sh]',l.el).onclick=async()=>{try{await navigator.share({files:[file]});close(l)}catch(e){if(e.name!=='AbortError')toast('Tidak dapat kongsi. Tekan Simpan, kemudian hantar dari galeri.',1)}};
+  const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${tr('Kad profil')}"><h2>${tr('Kad')} ${esc(c.name)}</h2><div class="sc"><img class="cardimg" alt="${tr('Kad profil')} ${esc(c.name)}" src="${u}"></div><div class="foot"><button class="btn lite" data-dl>${ic('save')}${tr('Simpan')}</button>${can?`<button class="btn" data-sh>${ic('share')}${tr('Kongsi')}</button>`:''}</div></div>`,{onclose:()=>setTimeout(()=>URL.revokeObjectURL(u),60000)});
+  $('[data-dl]',l.el).onclick=()=>{const a=document.createElement('a');a.href=u;a.download=file.name;a.click();toast(tr('Kad dimuat turun'))};
+  if(can)$('[data-sh]',l.el).onclick=async()=>{try{await navigator.share({files:[file]});close(l)}catch(e){if(e.name!=='AbortError')toast(tr('Tidak dapat kongsi. Tekan Simpan, kemudian hantar dari galeri.'),1)}};
 }
 function viewPic(c,p){
   const main=cover(c)===p;
-  const l=layer('view',`<div class="vb"><button class="round" data-x aria-label="Tutup">${ic('x')}</button><span>${fmt(iso(new Date(p.created)))}</span><button class="round" data-rm aria-label="Padam foto">${ic('bin')}</button></div><div class="im"><img alt="Foto ${esc(c.name)}" src="${url(p,'o')}"></div><div class="acts"><button class="btn" data-crop>${ic('crop')}Atur posisi</button><button class="btn" data-main ${main?'disabled':''}>${ic(main?'ok':'star')}Gambar utama</button></div>`);
+  const l=layer('view',`<div class="vb"><button class="round" data-x aria-label="${tr('Tutup')}">${ic('x')}</button><span>${fmt(iso(new Date(p.created)))}</span><button class="round" data-rm aria-label="${tr('Padam foto')}">${ic('bin')}</button></div><div class="im"><img alt="${tr('Foto')} ${esc(c.name)}" src="${url(p,'o')}"></div><div class="acts"><button class="btn" data-crop>${ic('crop')}${tr('Atur posisi')}</button><button class="btn" data-main ${main?'disabled':''}>${ic(main?'ok':'star')}${tr('Gambar utama')}</button></div>`);
   $('[data-crop]',l.el).onclick=async()=>{if(await fixPhoto(p))close(l)};
-  $('[data-main]',l.el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await tx(s=>s('cats').put({...catOf(c.id),cover:p.id}));await load();b.style.background='var(--green)';b.innerHTML=ic('ok')+'Ditukar';await wait(500);await close(l);render(true)}catch(x){b.disabled=false;toast(failMsg(x),1)}};
-  $('[data-rm]',l.el).onclick=async()=>{if(!await ask('Padam foto ini?','Tindakan ini tidak boleh dibatalkan.','Padam'))return;try{await tx(s=>s('photos').delete(p.id));await close(l);await load();render(true);toast('Foto dipadam')}catch{toast('Tidak dapat padam. Cuba sekali lagi.',1)}};
+  $('[data-main]',l.el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await tx(s=>s('cats').put({...catOf(c.id),cover:p.id}));await load();b.style.background='var(--green)';b.innerHTML=ic('ok')+tr('Ditukar');await wait(500);await close(l);render(true)}catch(x){b.disabled=false;toast(failMsg(x),1)}};
+  $('[data-rm]',l.el).onclick=async()=>{if(!await ask(tr('Padam foto ini?'),tr('Tindakan ini tidak boleh dibatalkan.'),tr('Padam')))return;try{await tx(s=>s('photos').delete(p.id));await close(l);await load();render(true);toast(tr('Foto dipadam'))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
 }
 
 /* ---------- Sandaran: satu rekod setiap baris, baris akhir ialah penutup ---------- */
@@ -407,31 +407,33 @@ async function readBackup(file){
   return R;
 }
 function viewSet(){
-  app.innerHTML=`<header class="top" style="justify-content:flex-start"><button class="round" data-back aria-label="Kembali">${ic('back')}</button><h1>Tetapan</h1></header>
+  app.innerHTML=`<header class="top" style="justify-content:flex-start"><button class="round" data-back aria-label="${tr('Kembali')}">${ic('back')}</button><h1>${tr('Tetapan')}</h1></header>
+  <section class="set lang"><h2 id="lg">Bahasa / Language</h2><div class="chips" role="radiogroup" aria-labelledby="lg">${radio('lang',{ms:'Bahasa Melayu',en:'English'},LANG)}</div></section>
   ${Cloud.card()}
-  <section class="set"><h2>Buat sandaran</h2><p>Simpan semua data dan foto ke satu fail. Pindahkan fail itu ke Google Drive atau komputer supaya selamat jika telefon rosak.</p><p style="margin-top:8px">${S.meta.backup?`Sandaran terakhir: <b>${fmt(iso(new Date(S.meta.backup)))}</b>`:'Belum pernah buat sandaran.'}</p><button class="btn" data-bk>${ic('save')}Simpan fail sandaran</button></section>
-  <section class="set"><h2>Pulihkan data</h2><p>Pilih fail sandaran Buku Kucing. Data dalam app sekarang akan diganti.</p><button class="btn lite" data-rs>Pilih fail sandaran</button></section>
-  <section class="set"><h2>Isi buku</h2><p>${S.cats.length} kucing, ${S.photos.length} foto, ${S.health.length} rekod kesihatan, ${S.weight.length} timbangan dan ${S.events.length} kenangan. ${S.meta.house?'Salinannya ada dalam telefon ini dan dalam rumah keluarga anda.':'Semuanya disimpan dalam telefon ini sahaja.'}</p></section>`;
+  <section class="set"><h2>${tr('Buat sandaran')}</h2><p>${tr('Simpan semua data dan foto ke satu fail. Pindahkan fail itu ke Google Drive atau komputer supaya selamat jika telefon rosak.')}</p><p style="margin-top:8px">${S.meta.backup?`${tr('Sandaran terakhir:')} <b>${fmt(iso(new Date(S.meta.backup)))}</b>`:tr('Belum pernah buat sandaran.')}</p><button class="btn" data-bk>${ic('save')}${tr('Simpan fail sandaran')}</button></section>
+  <section class="set"><h2>${tr('Pulihkan data')}</h2><p>${tr('Pilih fail sandaran Buku Kucing. Data dalam app sekarang akan diganti.')}</p><button class="btn lite" data-rs>${tr('Pilih fail sandaran')}</button></section>
+  <section class="set"><h2>${tr('Isi buku')}</h2><p>${tr('{0} kucing, {1} foto, {2} rekod kesihatan, {3} timbangan dan {4} kenangan.',S.cats.length,S.photos.length,S.health.length,S.weight.length,S.events.length)} ${S.meta.house?tr('Salinannya ada dalam telefon ini dan dalam rumah keluarga anda.'):tr('Semuanya disimpan dalam telefon ini sahaja.')}</p></section>`;
   $('[data-back]').onclick=()=>go('#/');
   Cloud.bind();
-  $('[data-bk]').onclick=async e=>{const b=e.currentTarget;if(!S.cats.length)return toast('Belum ada kucing untuk disandarkan.');b.disabled=true;b.textContent='Menyediakan fail…';
+  $$('[name=lang]',app).forEach(r=>r.onchange=()=>{try{localStorage.setItem('bk-lang',r.value);location.reload()}catch{toast(tr('Tidak dapat simpan. Cuba sekali lagi.'),1)}});
+  $('[data-bk]').onclick=async e=>{const b=e.currentTarget;if(!S.cats.length)return toast(tr('Belum ada kucing untuk disandarkan.'));b.disabled=true;b.textContent=tr('Menyediakan fail…');
     try{const f=await makeBackup(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=`buku-kucing-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-      await tx(s=>s('meta').put({id:'backup',v:Date.now()}));await load();b.classList.add('ok');b.innerHTML=ic('ok')+'Fail dimuat turun';setTimeout(()=>shown==='#/tetapan'&&!stack.length&&render(true),1500)}
-    catch(x){console.error(x);toast('Sandaran gagal dibuat. Cuba sekali lagi.',1);render(true)}};
-  $('[data-rs]').onclick=async()=>{const[f]=await pickFiles({accept:'.json,application/json'});if(!f)return;let R;toast('Membaca fail…',0,60000);
-    try{R=await readBackup(f)}catch{return toast('Fail ini bukan sandaran Buku Kucing atau tidak lengkap. Data anda tidak berubah.',1)}
-    toast('Fail sah');
-    if(!await ask('Ganti semua data?',`Fail ini ada ${R.c.length} kucing, ${R.p.length} foto, ${R.h.length+R.w.length} rekod dan ${R.e.length} kenangan. ${S.cats.length?`${S.cats.length} kucing dalam app sekarang akan diganti.`:''}`,'Ganti'))return;
-    try{await tx(s=>{STORES.slice(0,5).forEach(n=>s(n).clear());R.w.forEach(x=>s('weight').put(x));R.e.forEach(x=>s('events').put(x));R.c.forEach(x=>s('cats').put(x));R.h.forEach(x=>s('health').put(x));R.p.forEach(x=>s('photos').put(x));if(!S.meta.first)s('meta').put({id:'first',v:Date.now()})});[...urls.values()].forEach(u=>URL.revokeObjectURL(u));urls.clear();keep();await load();go('#/');toast('Data dipulihkan')}catch(x){toast(x?.name==='QuotaExceededError'?'Ruang telefon penuh. Data lama tidak berubah.':'Pemulihan gagal. Data lama tidak berubah.',1)}};
+      await tx(s=>s('meta').put({id:'backup',v:Date.now()}));await load();b.classList.add('ok');b.innerHTML=ic('ok')+tr('Fail dimuat turun');setTimeout(()=>shown==='#/tetapan'&&!stack.length&&render(true),1500)}
+    catch(x){console.error(x);toast(tr('Sandaran gagal dibuat. Cuba sekali lagi.'),1);render(true)}};
+  $('[data-rs]').onclick=async()=>{const[f]=await pickFiles({accept:'.json,application/json'});if(!f)return;let R;toast(tr('Membaca fail…'),0,60000);
+    try{R=await readBackup(f)}catch{return toast(tr('Fail ini bukan sandaran Buku Kucing atau tidak lengkap. Data anda tidak berubah.'),1)}
+    toast(tr('Fail sah'));
+    if(!await ask(tr('Ganti semua data?'),`${tr('Fail ini ada {0} kucing, {1} foto, {2} rekod dan {3} kenangan.',R.c.length,R.p.length,R.h.length+R.w.length,R.e.length)} ${S.cats.length?tr('{0} kucing dalam app sekarang akan diganti.',S.cats.length):''}`,tr('Ganti')))return;
+    try{await tx(s=>{STORES.slice(0,5).forEach(n=>s(n).clear());R.w.forEach(x=>s('weight').put(x));R.e.forEach(x=>s('events').put(x));R.c.forEach(x=>s('cats').put(x));R.h.forEach(x=>s('health').put(x));R.p.forEach(x=>s('photos').put(x));if(!S.meta.first)s('meta').put({id:'first',v:Date.now()})});[...urls.values()].forEach(u=>URL.revokeObjectURL(u));urls.clear();keep();await load();go('#/');toast(tr('Data dipulihkan'))}catch(x){toast(x?.name==='QuotaExceededError'?tr('Ruang telefon penuh. Data lama tidak berubah.'):tr('Pemulihan gagal. Data lama tidak berubah.'),1)}};
 }
 
 /* ---------- Mula ---------- */
 (async()=>{
   try{db=await openDB();await load();Cloud.start();render()}
-  catch(e){console.error(e);app.innerHTML='<div class="empty"><h2>Data tidak dapat dibuka</h2><p>Pelayar ini menyekat simpanan. Buka app dalam Chrome biasa, bukan mod inkognito.</p></div>'}
+  catch(e){console.error(e);app.innerHTML=`<div class="empty"><h2>${tr('Data tidak dapat dibuka')}</h2><p>${tr('Pelayar ini menyekat simpanan. Buka app dalam Chrome biasa, bukan mod inkognito.')}</p></div>`}
   let d=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d!==today()&&!stack.length){d=today();render(true)}});
   if('serviceWorker'in navigator&&/^https?:/.test(location.protocol)){
-    const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>had&&toast('Versi baru sedia. Tutup dan buka semula app.',0,5000));
+    const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>had&&toast(tr('Versi baru sedia. Tutup dan buka semula app.'),0,5000));
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   }
 })();
