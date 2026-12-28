@@ -2,7 +2,7 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
-const P={plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',edit:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',pic:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.2"/>',heart:'<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',ok:'<path d="M5 13l4.5 4.5L19 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',vaksin:'<path d="M18 3l3 3M19.500 4.500l-4 4M12 5l7 7-8 8H6l-2 1 1-3v-5zM9 11l3 3"/>',cacing:'<rect x="2.500" y="8" width="19" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M9.500 9l5 6"/>',klinik:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',star:'<path d="M12 3l2.800 5.800 6.200.8-4.500 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.8z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',scale:'<path d="M5 20h14l-2-11H7z"/><path d="M9 9a3 3 0 1 1 6 0"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cake:'<path d="M4 20h16v-8H4zM4 16h16M12 12V8M12 5v-1"/>',crop:'<path d="M7 2v15h15M2 7h15v15"/>',turn:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>',save:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>'};
+const P={plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',edit:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',pic:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.2"/>',heart:'<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',ok:'<path d="M5 13l4.5 4.5L19 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',vaksin:'<path d="M18 3l3 3M19.500 4.500l-4 4M12 5l7 7-8 8H6l-2 1 1-3v-5zM9 11l3 3"/>',cacing:'<rect x="2.500" y="8" width="19" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M9.500 9l5 6"/>',klinik:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',star:'<path d="M12 3l2.800 5.800 6.200.8-4.500 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.8z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',scale:'<path d="M5 20h14l-2-11H7z"/><path d="M9 9a3 3 0 1 1 6 0"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cake:'<path d="M4 20h16v-8H4zM4 16h16M12 12V8M12 5v-1"/>',crop:'<path d="M7 2v15h15M2 7h15v15"/>',turn:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',send:'<path d="M4 12l16-8-6 16-3-7z"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>',save:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const KNAME=k=>k==='lahir'?tr('Hari lahir'):KIND[k];
 const KIND={vaksin:tr('Vaksin'),cacing:tr('Ubat cacing'),klinik:tr('Klinik')}, KPAL={vaksin:'p2',cacing:'p1',klinik:'p5'};
@@ -31,10 +31,12 @@ function bday(b){
 }
 
 /* ---------- Simpanan dalam telefon (IndexedDB) ---------- */
-const STORES=['cats','photos','health','weight','events','meta','out'];
-let db;const S={cats:[],photos:[],health:[],weight:[],events:[],meta:{}};
-const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('buku-kucing',3);
-  r.onupgradeneeded=()=>STORES.forEach(n=>r.result.objectStoreNames.contains(n)||r.result.createObjectStore(n,{keyPath:'id'}));
+const STORES=['cats','photos','health','weight','events','comments','meta','out'];
+const DATA=STORES.slice(0,6);
+let db;const S={cats:[],photos:[],health:[],weight:[],events:[],comments:[],meta:{}};
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('buku-kucing',4);
+  r.onupgradeneeded=e=>{STORES.forEach(n=>r.result.objectStoreNames.contains(n)||r.result.createObjectStore(n,{keyPath:'id'}));
+    if(e.oldVersion===3)r.transaction.objectStore('meta').delete('seq')}; // versi lama melangkau komen: tarik semula dari awal
   r.onblocked=()=>toast(tr('Tutup tab Buku Kucing yang lain dahulu.'),1,60000);
   r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 // Satu transaksi: semua berjaya atau tiada yang berubah.
@@ -50,9 +52,9 @@ const tx=async fn=>{await rawTx(s=>fn(n=>{
 }));Cloud.poke()};
 const all=n=>new Promise((ok,no)=>{const r=db.transaction(n).objectStore(n).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function load(){
-  [S.cats,S.photos,S.health,S.weight,S.events]=await Promise.all(STORES.slice(0,5).map(all));
+  [S.cats,S.photos,S.health,S.weight,S.events,S.comments]=await Promise.all(DATA.map(all));
   S.meta=Object.fromEntries((await all('meta')).map(m=>[m.id,m.v]));
-  S.cats.sort((a,b)=>a.created-b.created);S.photos.sort((a,b)=>b.created-a.created);[S.health,S.weight,S.events].forEach(x=>x.sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created));
+  S.cats.sort((a,b)=>a.created-b.created);S.photos.sort((a,b)=>b.created-a.created);S.comments.sort((a,b)=>a.created-b.created);[S.health,S.weight,S.events].forEach(x=>x.sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created));
   const live=new Set(S.photos.map(p=>p.id));for(const[k,u]of urls)if(!live.has(k.slice(1))){URL.revokeObjectURL(u);urls.delete(k)}
 }
 // t = kecil, b = besar (kedua-duanya ikut posisi yang diatur), o = gambar penuh
@@ -62,6 +64,19 @@ const catOf=id=>S.cats.find(c=>c.id===id), pics=id=>S.photos.filter(p=>p.cat===i
 const cover=c=>S.photos.find(p=>p.id===c.cover&&p.cat===c.id)||pics(c.id)[0];
 const pal=c=>'p'+(Math.max(0,S.cats.indexOf(c))%6);
 const failMsg=e=>e?.msg?e.msg:e?.name==='QuotaExceededError'?tr('Ruang telefon penuh. Data tidak disimpan.'):tr('Tidak dapat simpan. Cuba sekali lagi.');
+
+/* ---------- Komen gambar ---------- */
+const notes=id=>S.comments.filter(x=>x.photo===id&&!x.heart), hearts=id=>S.comments.filter(x=>x.photo===id&&x.heart);
+const unseen=f=>{const u=new Set(S.meta.unseen||[]);return u.size>0&&S.comments.some(x=>u.has(x.id)&&f(x)&&S.photos.some(p=>p.id===x.photo))};
+const DOT=()=>`<i class="dot" role="img" aria-label="${tr('Ada komen baru')}"></i>`;
+const chip=id=>{const n=notes(id).length,h=hearts(id).length;return n||h?`<span class="chip">${h?ic('heart')+h:''}${n?ic('chat')+n:''}</span>`:''};
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?tr('Baru sahaja'):m<60?tr('{0} minit lalu',m):m<1440?tr('{0} jam lalu',Math.floor(m/60)):fmt(iso(new Date(t)))};
+// Nama disimpan pada telefon ini sahaja, sebab suami isteri mungkin berkongsi satu akaun.
+const who=edit=>new Promise(ok=>{
+  const w=S.meta.who;if(w&&!edit)return ok(w);let v=null;
+  form(tr('Nama anda'),`<p>${tr('Nama ini keluar pada komen dari telefon ini.')}</p><label class="f"><span>${tr('Nama')}</span><input name="nama" maxlength="20" autocomplete="off" value="${esc(w?.nama)}"><div class="err" data-e="nama" role="alert"></div></label>`,
+    async(d,bad)=>{const nama=d.nama.trim();if(!nama)return bad('nama',tr('Isi nama anda.'));const n={nama,dev:w?.dev||uid().slice(-9)};await rawTx(s=>s('meta').put({id:'who',v:n}));v=n;return{}}).onclose=()=>setTimeout(()=>ok(v),30);
+});
 
 /* ---------- Gambar ---------- */
 async function shrink(file){
@@ -269,7 +284,7 @@ function viewHome(){
   ${Cloud.banner()}
   ${party.map(c=>`<button class="note party ${pal(c)}" data-cat="${esc(c.id)}">${avatar(c)}<span><b>${tr('Selamat hari lahir, {0}!',esc(c.name))}</b><small>${tr('Hari ini genap {0} tahun.',bday(c.born).age)}</small></span></button>`).join('')}
   ${old?`<button class="note" data-set>${ic('save')}<span><b>${tr('Masa untuk buat sandaran')}</b><small>${S.meta.backup?tr('Sandaran terakhir sudah lebih 30 hari.'):tr('Data anda belum ada salinan lain.')}</small></span></button>`:''}
-  ${n?`<h2 class="sec">${tr('Kucing saya')}</h2><div class="grid">${S.cats.map((c,i)=>`<button class="catcard ${pal(c)}" style="--n:${i}" data-cat="${esc(c.id)}">${party.includes(c)?HAT:''}${avatar(c)}<h3>${esc(c.name)}</h3><p>${esc(age(c.born)||c.breed||COATS[c.coat]?.n||'')}</p></button>`).join('')}<button class="addcard" data-add>${ic('plus')}${tr('Tambah kucing')}</button></div>`
+  ${n?`<h2 class="sec">${tr('Kucing saya')}</h2><div class="grid">${S.cats.map((c,i)=>`<button class="catcard ${pal(c)}" style="--n:${i}" data-cat="${esc(c.id)}">${party.includes(c)?HAT:''}${unseen(x=>x.cat===c.id)?DOT():''}${avatar(c)}<h3>${esc(c.name)}</h3><p>${esc(age(c.born)||c.breed||COATS[c.coat]?.n||'')}</p></button>`).join('')}<button class="addcard" data-add>${ic('plus')}${tr('Tambah kucing')}</button></div>`
   :`<div class="empty"><div class="gang">${['kelabu','calico','tuxedo','krim'].map((k,i)=>`<span class="p${i+1}" style="--n:${i}">${catFace(k)}</span>`).join('')}</div><h2>${tr('Siapa kucing pertama?')}</h2><p>${tr('Isi nama dan gambar dahulu. Butiran lain boleh ditambah kemudian.')}</p><button class="btn" data-add>${ic('plus')}${tr('Tambah kucing')}</button></div>`}`;
   $$('[data-set]').forEach(b=>b.onclick=()=>go('#/tetapan'));$('[data-add]').onclick=()=>catForm();
   $$('[data-cat]').forEach(b=>b.onclick=()=>go('#/kucing/'+b.dataset.cat));
@@ -284,11 +299,11 @@ function viewCat(c){
   const p=cover(c),t=TABS.findIndex(x=>x[0]===tab);
   app.innerHTML=`<div class="${pal(c)}"><div class="hero ${p?'pic':''}">${p?`<img alt="${tr('Gambar')} ${esc(c.name)}" src="${url(p,1)}">`:catFace(c.coat)}<div class="bar"><button class="round" data-back aria-label="${tr('Kembali')}">${ic('back')}</button><span class="rr">${p?`<button class="round" data-crop aria-label="${tr('Atur posisi gambar')}">${ic('crop')}</button>`:''}<button class="round" data-del aria-label="${tr('Padam')} ${esc(c.name)}">${ic('bin')}</button></span></div></div>
   <div class="body"><div class="name"><h1>${esc(c.name)}</h1>${age(c.born)?`<span class="tag">${age(c.born)}</span>`:''}</div>
-  <div class="tabs" role="tablist" style="--t:${t}"><i class="pill"></i>${TABS.map(x=>`<button role="tab" data-tab="${x[0]}" aria-selected="${x[0]===tab}">${ic(x[2])}${x[1]}</button>`).join('')}</div><div id="pane" role="tabpanel"></div></div><button class="btn fab"></button></div>`;
+  <div class="tabs" role="tablist" style="--t:${t}"><i class="pill"></i>${TABS.map(x=>`<button role="tab" data-tab="${x[0]}" aria-selected="${x[0]===tab}">${ic(x[2])}${x[1]}${x[0]==='foto'&&unseen(y=>y.cat===c.id)?DOT():''}</button>`).join('')}</div><div id="pane" role="tabpanel"></div></div><button class="btn fab"></button></div>`;
   $('[data-back]').onclick=()=>go('#/');if(p)$('[data-crop]').onclick=()=>fixPhoto(cover(catOf(c.id)));
   $('[data-del]').onclick=async()=>{
     if(!await ask(tr('Padam {0}?',c.name),tr('Profil, {0} foto, kenangan dan semua rekod {1} akan dipadam. Tindakan ini tidak boleh dibatalkan.',pics(c.id).length,c.name),tr('Padam')))return;
-    try{await tx(s=>{s('cats').delete(c.id);pics(c.id).forEach(x=>s('photos').delete(x.id));['health','weight','events'].forEach(n=>S[n].filter(h=>h.cat===c.id).forEach(h=>s(n).delete(h.id)))});await load();go('#/');toast(tr('{0} dipadam',c.name))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
+    try{await tx(s=>{s('cats').delete(c.id);pics(c.id).forEach(x=>s('photos').delete(x.id));['health','weight','events','comments'].forEach(n=>S[n].filter(h=>h.cat===c.id).forEach(h=>s(n).delete(h.id)))});await load();go('#/');toast(tr('{0} dipadam',c.name))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
   $$('[data-tab]').forEach((b,i)=>b.onclick=()=>{tab=b.dataset.tab;app.classList.remove('still');$('.tabs').style.setProperty('--t',i);$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));pane(c)});
   pane(c);
 }
@@ -301,7 +316,7 @@ function pane(c){
     fab.innerHTML=ic('edit')+tr('Ubah profil');fab.onclick=()=>catForm(c);
   }else if(tab==='foto'){
     const L=pics(c.id),cv=cover(c);
-    h=L.length?`<div class="pics">${L.map((p,i)=>`<button data-pic="${esc(p.id)}" style="--n:${i};aspect-ratio:${p.cut?1:Math.min(1.6,Math.max(.62,p.w/p.h||1))}" aria-label="${tr('Buka foto')} ${i+1}"><img alt="" src="${url(p)}">${p===cv?`<span class="star">${ic('star')}</span>`:''}</button>`).join('')}</div>`:`<div class="empty"><h2>${tr('Belum ada foto')}</h2><p>${tr('Tambah foto {0} yang paling comel.',esc(c.name))}</p></div>`;
+    h=L.length?`<div class="pics">${L.map((p,i)=>`<button data-pic="${esc(p.id)}" style="--n:${i};aspect-ratio:${p.cut?1:Math.min(1.6,Math.max(.62,p.w/p.h||1))}" aria-label="${tr('Buka foto')} ${i+1}"><img alt="" src="${url(p)}">${p===cv?`<span class="star">${ic('star')}</span>`:''}${chip(p.id)}${unseen(x=>x.photo===p.id)?DOT():''}</button>`).join('')}</div>`:`<div class="empty"><h2>${tr('Belum ada foto')}</h2><p>${tr('Tambah foto {0} yang paling comel.',esc(c.name))}</p></div>`;
     fab.innerHTML=ic('plus')+tr('Tambah foto');fab.onclick=()=>{
       const l=layer('',`<div class="dim"></div><div class="sheet" aria-label="${tr('Tambah foto')}"><h2>${tr('Tambah foto')}</h2><div class="sc two"><button class="btn" data-c>${ic('cam')}${tr('Kamera')}</button><button class="btn" data-g>${ic('pic')}${tr('Galeri')}</button></div><div class="foot"><button class="btn lite" data-x>${tr('Batal')}</button></div></div>`);
       const run=async o=>{const f=pickFiles(o);close(l);addPhotos(c.id,await f)};$('[data-c]',l.el).onclick=()=>run({camera:1});$('[data-g]',l.el).onclick=()=>run({multiple:1})};
@@ -376,20 +391,37 @@ async function shareCard(c){
 }
 function viewPic(c,p){
   const main=cover(c)===p;
-  const l=layer('view',`<div class="vb"><button class="round" data-x aria-label="${tr('Tutup')}">${ic('x')}</button><span>${fmt(iso(new Date(p.created)))}</span><button class="round" data-rm aria-label="${tr('Padam foto')}">${ic('bin')}</button></div><div class="im"><img alt="${tr('Foto')} ${esc(c.name)}" src="${url(p,'o')}"></div><div class="acts"><button class="btn" data-crop>${ic('crop')}${tr('Atur posisi')}</button><button class="btn" data-main ${main?'disabled':''}>${ic(main?'ok':'star')}${tr('Gambar utama')}</button></div>`);
-  $('[data-crop]',l.el).onclick=async()=>{if(await fixPhoto(p))close(l)};
+  const l=layer('view',`<div class="vb"><button class="round" data-x aria-label="${tr('Tutup')}">${ic('x')}</button><span>${fmt(iso(new Date(p.created)))}</span><button class="round" data-rm aria-label="${tr('Padam foto')}">${ic('bin')}</button></div>
+  <div class="pv"><div class="im"><img alt="${tr('Foto')} ${esc(c.name)}" src="${url(p,'o')}"></div><div class="acts"><button class="btn" data-crop>${ic('crop')}${tr('Atur posisi')}</button><button class="btn" data-main ${main?'disabled':''}>${ic(main?'ok':'star')}${tr('Gambar utama')}</button></div><div data-talk></div></div>
+  <form class="cf"><input name="t" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="${tr('Tulis komen…')}" aria-label="${tr('Tulis komen…')}"><button class="round" aria-label="${tr('Hantar')}">${ic('send')}</button></form>`);
+  const box=$('[data-talk]',l.el),pv=$('.pv',l.el),f=$('.cf',l.el);
+  const draw=()=>{
+    if(!S.photos.some(x=>x.id===p.id)){close(l);return}
+    const w=S.meta.who,mine=x=>w&&(x.dev===w.dev||x.by===w.nama),H=hearts(p.id),N=notes(p.id),my=w&&H.some(x=>x.dev===w.dev);
+    box.innerHTML=`<div class="hr"><button data-heart aria-pressed="${!!my}" aria-label="${tr('Suka gambar ini')}">${ic('heart')}</button><span>${H.length?H.map(x=>esc(x.by)).join(', '):tr('Belum ada yang suka')}</span></div>
+    <ol class="talk">${N.map(x=>`<li class="${mine(x)?'me':''}"><small>${esc(x.by)} · ${ago(x.created)}</small><p>${esc(x.text)}</p>${mine(x)?`<button data-cx="${esc(x.id)}" aria-label="${tr('Padam komen')}">${ic('bin')}</button>`:''}</li>`).join('')}</ol>${w?`<button class="link" data-who>${tr('Komen sebagai {0}. Tukar nama',esc(w.nama))}</button>`:''}`;
+    $('[data-heart]',box).onclick=async()=>{const w=await who();if(!w)return;const id=`${p.id}_${w.dev}`,on=S.comments.some(x=>x.id===id);
+      try{await tx(s=>on?s('comments').delete(id):s('comments').put({id,cat:c.id,photo:p.id,created:Date.now(),by:w.nama,dev:w.dev,heart:true}));await load();draw();if(!on)$('[data-heart]',box).classList.add('pop')}catch(e){toast(failMsg(e),1)}};
+    $$('[data-cx]',box).forEach(b=>b.onclick=async()=>{if(!await ask(tr('Padam komen ini?'),tr('Tindakan ini tidak boleh dibatalkan.'),tr('Padam')))return;try{await tx(s=>s('comments').delete(b.dataset.cx));await load();draw()}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}});
+    if($('[data-who]',box))$('[data-who]',box).onclick=async()=>{await who(true);draw()};
+    const u=S.meta.unseen||[],ids=new Set([...N,...H].map(x=>x.id));if(u.some(x=>ids.has(x))){const v=u.filter(x=>!ids.has(x));S.meta.unseen=v;rawTx(s=>s('meta').put({id:'unseen',v})).catch(()=>{})}
+  };
+  draw();l.fresh=draw;l.dirty=()=>!!f.t.value.trim();l.onclose=()=>setTimeout(()=>stack.length||render(true));
+  f.onsubmit=async e=>{e.preventDefault();const text=f.t.value.trim(),b=$('button',f);if(!text||b.disabled)return;const w=await who();if(!w)return;b.disabled=true;
+    try{await tx(s=>s('comments').put({id:uid(),cat:c.id,photo:p.id,created:Date.now(),by:w.nama,dev:w.dev,text}));f.t.value='';await load();draw();pv.scrollTop=pv.scrollHeight}catch(x){toast(failMsg(x),1)}b.disabled=false};
+  $('[data-crop]',l.el).onclick=async()=>{if(await fixPhoto(S.photos.find(x=>x.id===p.id)||p))close(l)};
   $('[data-main]',l.el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await tx(s=>s('cats').put({...catOf(c.id),cover:p.id}));await load();b.style.background='var(--green)';b.innerHTML=ic('ok')+tr('Ditukar');await wait(500);await close(l);render(true)}catch(x){b.disabled=false;toast(failMsg(x),1)}};
-  $('[data-rm]',l.el).onclick=async()=>{if(!await ask(tr('Padam foto ini?'),tr('Tindakan ini tidak boleh dibatalkan.'),tr('Padam')))return;try{await tx(s=>s('photos').delete(p.id));await close(l);await load();render(true);toast(tr('Foto dipadam'))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
+  $('[data-rm]',l.el).onclick=async()=>{if(!await ask(tr('Padam foto ini?'),tr('Tindakan ini tidak boleh dibatalkan.'),tr('Padam')))return;try{await tx(s=>{s('photos').delete(p.id);S.comments.filter(x=>x.photo===p.id).forEach(x=>s('comments').delete(x.id))});l.fresh=null;await close(l);await load();render(true);toast(tr('Foto dipadam'))}catch{toast(tr('Tidak dapat padam. Cuba sekali lagi.'),1)}};
 }
 
 /* ---------- Sandaran: satu rekod setiap baris, baris akhir ialah penutup ---------- */
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 function unb64(s){const m=/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(s);if(!m)throw 0;const t=atob(m[1]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
 async function makeBackup(){
-  const out=[JSON.stringify({app:'buku-kucing',v:2,at:new Date().toISOString()})+'\n'];
-  S.cats.forEach(c=>out.push(JSON.stringify({t:'c',r:c})+'\n'));[['h','health'],['w','weight'],['e','events']].forEach(([t,n])=>S[n].forEach(r=>out.push(JSON.stringify({t,r})+'\n')));
+  const out=[JSON.stringify({app:'buku-kucing',v:3,at:new Date().toISOString()})+'\n'];
+  S.cats.forEach(c=>out.push(JSON.stringify({t:'c',r:c})+'\n'));[['h','health'],['w','weight'],['e','events'],['k','comments']].forEach(([t,n])=>S[n].forEach(r=>out.push(JSON.stringify({t,r})+'\n')));
   for(const p of S.photos)out.push(new Blob([JSON.stringify({t:'p',r:{...p,blob:await b64(p.blob),thumb:await b64(p.thumb),...(p.cut?{cut:await b64(p.cut),cutT:await b64(p.cutT)}:{})}})+'\n']));
-  out.push(JSON.stringify({end:STORES.slice(0,5).reduce((a,n)=>a+S[n].length,0)})+'\n');return new Blob(out,{type:'application/json'});
+  out.push(JSON.stringify({end:DATA.reduce((a,n)=>a+S[n].length,0)})+'\n');return new Blob(out,{type:'application/json'});
 }
 // Semua data dari luar (fail atau internet) disemak di sini sebelum masuk app.
 const clean=(()=>{
@@ -399,12 +431,13 @@ const clean=(()=>{
     health:r=>{if(!KIND[r.kind]||!isDate(r.date))throw 0;return{id:id(r.id),cat:id(r.cat),created:num(r.created),kind:r.kind,title:str(r.title,80),date:r.date,next:isDate(r.next)?r.next:'',place:str(r.place,80),note:str(r.note),done:!!r.done}},
     weight:r=>{if(!isDate(r.date)||!(r.kg>0&&r.kg<=30))throw 0;return{id:id(r.id),cat:id(r.cat),created:num(r.created),kg:r.kg,date:r.date}},
     events:r=>{if(!isDate(r.date)||!str(r.title))throw 0;return{id:id(r.id),cat:id(r.cat),created:num(r.created),title:str(r.title,80),date:r.date,note:str(r.note),photo:r.photo?id(r.photo):''}},
+    comments:r=>{const text=str(r.text,500).trim();if(!text&&!r.heart)throw 0;return{id:id(r.id),cat:id(r.cat),photo:id(r.photo),created:num(r.created),by:str(r.by,20)||'?',dev:id(r.dev),...(r.heart?{heart:true}:{text})}},
     photos:r=>({id:id(r.id),cat:id(r.cat),created:num(r.created),w:num(r.w)||1,h:num(r.h)||1,edit:r.edit?{x:num(r.edit.x),y:num(r.edit.y),z:Math.min(5,Math.max(1,num(r.edit.z)))}:null})};
 })();
 async function readBackup(file){
   const L=(await file.text()).split('\n').filter(Boolean),hd=JSON.parse(L[0]),end=JSON.parse(L.at(-1));
-  if(hd.app!=='buku-kucing'||![1,2].includes(hd.v)||end.end!==L.length-2)throw 0;
-  const R={c:[],h:[],p:[],w:[],e:[]},N={c:'cats',h:'health',w:'weight',e:'events',p:'photos'};
+  if(hd.app!=='buku-kucing'||![1,2,3].includes(hd.v)||end.end!==L.length-2)throw 0;
+  const R={c:[],h:[],p:[],w:[],e:[],k:[]},N={c:'cats',h:'health',w:'weight',e:'events',p:'photos',k:'comments'};
   for(const x of L.slice(1,-1)){const{t,r}=JSON.parse(x);if(!N[t])throw 0;const o=clean[N[t]](r);if(t==='p')Object.assign(o,{blob:unb64(r.blob),thumb:unb64(r.thumb),...(r.cut&&o.edit?{cut:unb64(r.cut),cutT:unb64(r.cutT)}:{edit:null})});R[t].push(o)}
   return R;
 }
@@ -426,7 +459,7 @@ function viewSet(){
     try{R=await readBackup(f)}catch{return toast(tr('Fail ini bukan sandaran Buku Kucing atau tidak lengkap. Data anda tidak berubah.'),1)}
     toast(tr('Fail sah'));
     if(!await ask(tr('Ganti semua data?'),`${tr('Fail ini ada {0} kucing, {1} foto, {2} rekod dan {3} kenangan.',R.c.length,R.p.length,R.h.length+R.w.length,R.e.length)} ${S.cats.length?tr('{0} kucing dalam app sekarang akan diganti.',S.cats.length):''}`,tr('Ganti')))return;
-    try{await tx(s=>{STORES.slice(0,5).forEach(n=>s(n).clear());R.w.forEach(x=>s('weight').put(x));R.e.forEach(x=>s('events').put(x));R.c.forEach(x=>s('cats').put(x));R.h.forEach(x=>s('health').put(x));R.p.forEach(x=>s('photos').put(x));if(!S.meta.first)s('meta').put({id:'first',v:Date.now()})});[...urls.values()].forEach(u=>URL.revokeObjectURL(u));urls.clear();keep();await load();go('#/');toast(tr('Data dipulihkan'))}catch(x){toast(x?.name==='QuotaExceededError'?tr('Ruang telefon penuh. Data lama tidak berubah.'):tr('Pemulihan gagal. Data lama tidak berubah.'),1)}};
+    try{await tx(s=>{DATA.forEach(n=>s(n).clear());R.w.forEach(x=>s('weight').put(x));R.e.forEach(x=>s('events').put(x));R.k.forEach(x=>s('comments').put(x));R.c.forEach(x=>s('cats').put(x));R.h.forEach(x=>s('health').put(x));R.p.forEach(x=>s('photos').put(x));if(!S.meta.first)s('meta').put({id:'first',v:Date.now()})});[...urls.values()].forEach(u=>URL.revokeObjectURL(u));urls.clear();keep();await load();go('#/');toast(tr('Data dipulihkan'))}catch(x){toast(x?.name==='QuotaExceededError'?tr('Ruang telefon penuh. Data lama tidak berubah.'):tr('Pemulihan gagal. Data lama tidak berubah.'),1)}};
 }
 
 /* ---------- Mula ---------- */

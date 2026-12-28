@@ -4,7 +4,7 @@ CREATE INDEX ahli_rumah ON ahli(rumah);
 CREATE SEQUENCE rekod_seq;
 CREATE TABLE rekod (
   rumah uuid NOT NULL REFERENCES rumah(id) ON DELETE CASCADE, id text NOT NULL CHECK (id ~ '^\w{1,40}$'),
-  jenis text NOT NULL CHECK (jenis IN ('cats','photos','health','weight','events')),
+  jenis text NOT NULL CHECK (jenis IN ('cats','photos','health','weight','events','comments')),
   data jsonb NOT NULL DEFAULT '{}' CHECK (octet_length(data::text) < 20000),
   padam boolean NOT NULL DEFAULT false, diubah bigint NOT NULL, seq bigint NOT NULL DEFAULT 0, PRIMARY KEY (rumah, id));
 CREATE INDEX rekod_tarik ON rekod(rumah, seq);

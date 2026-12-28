@@ -24,3 +24,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradi
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.body,.sheet{background:#FFF6EF}.due{background:var(--main)}}
 @media(prefers-reduced-transparency:reduce){.body,.sheet,.rec,.fact,.set,.ev{background:#FFF9F4}.due{background:var(--main)}}
 .note.warn{background:#FFE28A;border-color:#fff}
+/* komen gambar */
+.view{padding-bottom:0}.pv{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 12px}.view .pv .im{padding:12px 0}.view .pv .im img{max-height:42dvh}
+.hr{display:flex;align-items:center;gap:10px;margin-top:14px}.hr button{width:48px;height:48px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;flex:none}.hr [aria-pressed=true] svg{fill:#FF7A8C;stroke:#FF7A8C}.hr .pop svg{animation:pop2 .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop2{from{transform:scale(.4)}}
+.talk{list-style:none;padding:0;margin-top:12px;display:grid;gap:10px;justify-items:start}.talk li{position:relative;max-width:86%;background:#ffffff24;border-radius:6px 20px 20px 20px;padding:9px 15px 11px}.talk .me{justify-self:end;background:#7548A0;border-radius:20px 6px 20px 20px;padding-right:48px}.talk small{font-size:13px;color:#EADFF3}.talk p{white-space:pre-wrap}.talk button{position:absolute;right:2px;bottom:0;width:44px;height:44px;display:grid;place-items:center}.talk button svg{width:18px}
+.view .link{color:#EADFF3}
+.cf{display:flex;gap:10px;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #ffffff2b;background:#21162c}.cf input{flex:1;min-width:0;min-height:48px;border-radius:99px;border:1px solid #ffffff40;background:#ffffff1f;color:#fff;padding:8px 18px;font-size:16px}.cf input::placeholder{color:#D8CBE3}.view .cf .round{background:#7548A0}
+.chip{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:4px;background:#2b1b38c9;color:#fff;border-radius:99px;padding:3px 9px;font-size:13px;font-weight:800}.chip svg{width:14px;height:14px}
+.dot{position:absolute;z-index:2;right:12px;top:12px;width:16px;height:16px;border-radius:50%;background:#E5383B;border:3px solid #fff}.pics .dot{right:auto;left:8px;top:8px}.tabs .dot{right:16%;top:5px;width:13px;height:13px;border-width:2px}

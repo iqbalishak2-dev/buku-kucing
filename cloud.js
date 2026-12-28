@@ -3,7 +3,6 @@
    Alamat di bawah bukan rahsia: akses dikawal oleh log masuk dan peraturan dalam database (db/schema.sql). */
 const Cloud=(()=>{
   const C=window.BK_CLOUD||{auth:'https://ep-still-queen-brjnblhf.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth',api:'https://ep-still-queen-brjnblhf.apirest.c-6.ap-southeast-1.aws.neon.tech/neondb/rest/v1'};
-  const DATA=['cats','photos','health','weight','events'];
   let state='',jwt=null,exp=0,busy=null,again=false,timer;
   const E=(code,msg)=>Object.assign(new Error(code),{code,msg});
   const NET=tr('Tiada sambungan internet. Cuba sekali lagi.');
@@ -145,12 +144,12 @@ const Cloud=(()=>{
         }
         ops.push([x.jenis,'put',r]);
       }
-      const seq=+rows.at(-1).seq;
-      await rawTx(s=>{for(const[n,op,v]of ops){const id=v.id||v,m=v.m||Infinity,q=s('out').get(id);q.onsuccess=()=>{if(!q.result||(op==='put'&&q.result.m<=m))s(n)[op](v)}}s('meta').put({id:'seq',v:seq})});
+      const seq=+rows.at(-1).seq,fresh=ops.filter(o=>o[0]==='comments'&&o[1]==='put'&&o[2].dev!==S.meta.who?.dev&&o[2].created>Date.now()-12096e5&&!S.comments.some(x=>x.id===o[2].id)).map(o=>o[2].id);
+      await rawTx(s=>{for(const[n,op,v]of ops){const id=v.id||v,m=v.m||Infinity,q=s('out').get(id);q.onsuccess=()=>{if(!q.result||(op==='put'&&q.result.m<=m))s(n)[op](v)}}s('meta').put({id:'seq',v:seq});if(fresh.length)s('meta').put({id:'unseen',v:[...(S.meta.unseen||[]),...fresh].slice(-300)})});
       ops.forEach(o=>o[0]==='photos'&&dropUrl(o[2].id||o[2]));changed=changed||ops.length>0;await load();
       if(rows.length<30)break;
     }
-    if(changed){if(stack.length)late=true;else render(true)}
+    if(changed){if(stack.length){late=true;stack.forEach(l=>l.fresh?.())}else render(true)}
   }
   let late=false;
   function sync(){
