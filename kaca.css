@@ -23,3 +23,4 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradi
 .view .btn:not(.ok){background:rgb(255 255 255/.16);box-shadow:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.body,.sheet{background:#FFF6EF}.due{background:var(--main)}}
 @media(prefers-reduced-transparency:reduce){.body,.sheet,.rec,.fact,.set,.ev{background:#FFF9F4}.due{background:var(--main)}}
+.note.warn{background:#FFE28A;border-color:#fff}

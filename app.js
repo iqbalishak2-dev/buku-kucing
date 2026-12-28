@@ -266,6 +266,7 @@ function viewHome(){
   app.innerHTML=`<header class="top"><div><h1>Buku Kucing</h1><p>${n?tr('{0} ekor kucing dalam buku',n):tr('Semua tentang si bulus')}<span data-sync>${Cloud.label()}</span></p></div><button class="round" data-set aria-label="${tr('Tetapan dan sandaran')}">${ic('gear')}</button></header>
   <div class="peek"><button data-meow aria-label="${tr('Usap kucing')}">${catFace('oren')}</button><span class="meow">Meow!</span></div>
   <section class="due"><i class="paw l"></i><i class="paw r"></i><h2>${tr('Tarikh akan datang')}</h2>${due.length?list.map(h=>{const c=catOf(h.cat),w=when(h.next);return `<button class="duerow ${pal(c)}" data-due="${esc(c.id)}" data-k="${h.kind}">${avatar(c)}<span><b>${esc(c.name)}</b><small>${KNAME(h.kind)}${h.title?' · '+esc(h.title):''}</small></span><span class="when ${w[0]}">${w[1]}</span></button>`}).join('')+(due.length>3?`<button class="more" data-more>${allDue?tr('Tunjuk sedikit'):tr('Lihat semua {0} tarikh',due.length)}</button>`:''):`<p class="none">${n?tr('Tiada tarikh lagi. Tambah rekod vaksin atau klinik di halaman kucing.'):tr('Tarikh vaksin dan klinik akan muncul di sini.')}</p>`}</section>
+  ${Cloud.banner()}
   ${party.map(c=>`<button class="note party ${pal(c)}" data-cat="${esc(c.id)}">${avatar(c)}<span><b>${tr('Selamat hari lahir, {0}!',esc(c.name))}</b><small>${tr('Hari ini genap {0} tahun.',bday(c.born).age)}</small></span></button>`).join('')}
   ${old?`<button class="note" data-set>${ic('save')}<span><b>${tr('Masa untuk buat sandaran')}</b><small>${S.meta.backup?tr('Sandaran terakhir sudah lebih 30 hari.'):tr('Data anda belum ada salinan lain.')}</small></span></button>`:''}
   ${n?`<h2 class="sec">${tr('Kucing saya')}</h2><div class="grid">${S.cats.map((c,i)=>`<button class="catcard ${pal(c)}" style="--n:${i}" data-cat="${esc(c.id)}">${party.includes(c)?HAT:''}${avatar(c)}<h3>${esc(c.name)}</h3><p>${esc(age(c.born)||c.breed||COATS[c.coat]?.n||'')}</p></button>`).join('')}<button class="addcard" data-add>${ic('plus')}${tr('Tambah kucing')}</button></div>`
@@ -274,6 +275,7 @@ function viewHome(){
   $$('[data-cat]').forEach(b=>b.onclick=()=>go('#/kucing/'+b.dataset.cat));
   $$('[data-due]').forEach(b=>b.onclick=()=>{tab=b.dataset.k==='lahir'?'profil':'sihat';tabCat=b.dataset.due;go('#/kucing/'+b.dataset.due)});
   if($('[data-more]'))$('[data-more]').onclick=()=>{allDue=!allDue;render(true)};
+  if($('[data-relogin]'))$('[data-relogin]').onclick=()=>Cloud.login();
   let mt;$('[data-meow]').onclick=()=>{const m=$('.meow');m.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('on'),1100)};
 }
 const TABS=[['profil',tr('Profil'),'user'],['foto',tr('Foto'),'pic'],['sihat',tr('Kesihatan'),'heart'],['kenangan',tr('Kenangan'),'time']];
